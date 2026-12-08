@@ -25,7 +25,7 @@
       section: 'Section', start: 'Start playing', login: 'Log in', haveAcc: 'Already have a player?', noAcc: 'New here?', signup: 'Create a player',
       held: function (n) { return n + (n === 1 ? ' building held' : ' buildings held'); }, rank: function (r) { return 'Rank #' + r; },
       heldOf: function (n) { return n + ' / 7 held'; }, opens: function (k) { return k + ' at once opens Peace Palace'; },
-      claimCta: 'Claim a building', pick: 'Pick a building.', pickSub: 'Beat the score to claim it. Yours show in color.',
+      claimCta: 'Claim a building', pick: 'Pick a building.', pickSub: 'Beat the score to claim it. Yours have a red outline.',
       youHold: 'You hold it', toBeat: 'To beat', yourBest: 'Your best', open: 'Open', unclaimed: 'Unclaimed · be the first',
       palaceLocked: function (k) { return 'Hold ' + k + ' buildings at once to enter'; }, holdK: function (k) { return 'Hold ' + k; },
       holder: 'Holder', best: 'Your best', go: 'Start quest', back: 'Back',
@@ -52,7 +52,7 @@
       section: '분반', start: '시작하기', login: '로그인', haveAcc: '이미 플레이어가 있나요?', noAcc: '처음인가요?', signup: '플레이어 만들기',
       held: function (n) { return '점령 건물 ' + n + '개'; }, rank: function (r) { return r + '위'; },
       heldOf: function (n) { return '7개 중 ' + n + '개 점령'; }, opens: function (k) { return '동시에 ' + k + '개 → 평화의전당'; },
-      claimCta: '건물 점령하러 가기', pick: '건물을 고르세요.', pickSub: '현재 점수보다 높으면 점령합니다. 내 건물은 컬러로 표시됩니다.',
+      claimCta: '건물 점령하러 가기', pick: '건물을 고르세요.', pickSub: '현재 점수보다 높으면 점령합니다. 내 건물은 빨간 테두리로 표시됩니다.',
       youHold: '내가 점령 중', toBeat: '넘을 점수', yourBest: '내 최고', open: '도전', unclaimed: '빈 건물 · 첫 점령자가 되세요',
       palaceLocked: function (k) { return '건물 ' + k + '개를 동시에 점령하면 열립니다'; }, holdK: function (k) { return k + '개 점령'; },
       holder: '점령자', best: '내 최고', go: '퀘스트 시작', back: '뒤로',
@@ -233,7 +233,7 @@
   function vBuilding() {
     var id = S.building, b = bOf(id), L = t(), me = S.state.me.username, mine = b.holder && b.holder.username === me;
     return hdr('<button class="rb" data-go="campus" aria-label="' + L.back + '">' + ic('back') + '</button>', bname(id), B[id].topic, blank()) +
-      '<div class="bhero"><img src="img/' + id + '.webp" alt="" class="pop"' + (mine ? '' : ' style="filter:grayscale(1)"') + '></div>' +
+      '<div class="bhero"><img src="img/' + id + '.webp" alt="" class="pop"></div>' +
       '<div class="facts"><div><b' + (mine ? ' style="color:' + RED + '"' : '') + '>' + (b.holder ? b.holder.score : '—') + '</b><small>' + L.holder + ' · ' + (b.holder ? (mine ? L.you : '@' + esc(b.holder.username)) : '—') + '</small></div>' +
       '<div><b>' + (b.myBest != null ? b.myBest : '—') + '</b><small>' + L.best + '</small></div></div>' +
       '<p class="rules">' + L.claimRule(S.state.rules) + '<br>' + L.rules(S.state.rules) + '</p>' +
@@ -304,7 +304,7 @@
     else { tag = '<span class="tag k">' + (r.newBest ? L.newBest : L.notYet) + '</span>'; title = r.toBeat != null ? L.notYetT(r.toBeat) : L.firstT; }
     var mine = r.claimed || r.defended;
     var hero = '<svg width="300" height="230" viewBox="-160 -120 320 240" style="overflow:visible">' + sparkle(-118, -66, 1.5) + sparkle(-92, -28, .8) + sparkle(120, 30, 1.6) + sparkle(96, 70, .8) +
-      '<image href="img/' + r.building + '.webp" x="-110" y="-40" width="220" height="128"' + (mine ? '' : ' style="filter:grayscale(1)"') + '/>' +
+      '<image href="img/' + r.building + '.webp" x="-110" y="-40" width="220" height="128"/>' +
       (mine ? '<g transform="translate(0 -32) scale(1.2)" class="pop">' + '<path d="M0 0 V-66" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/><path d="M2 -66 H44 L35 -55 L44 -44 H2 Z" fill="' + RED + '" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/></g>' : '') +
       '<g transform="translate(108 84) scale(.62)">' + body(st.me.char, RED, 3.6) + face(true) + '</g></svg>';
     var dots = '<div class="dots">' + r.detail.map(function (d) { return '<i class="' + d + '"></i>'; }).join('') + '</div>';
