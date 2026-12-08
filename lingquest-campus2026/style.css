@@ -181,6 +181,3 @@ html[lang=ko] .name.rt{word-break:keep-all}
 .pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.spin,.pop{animation:none}}
-/* fade the list out behind the dock so the buttons never sit on top of text */
-.app:not(.nodock)::after{content:'';position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;height:calc(118px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,255,255,0),#fff 42%);pointer-events:none;z-index:15}
-@media (min-width:520px){.app:not(.nodock)::after{bottom:30px;height:118px;max-width:425px;border-radius:0 0 42px 42px}}
