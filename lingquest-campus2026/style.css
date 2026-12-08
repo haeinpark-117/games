@@ -66,7 +66,7 @@ html[lang=ko] .cta{letter-spacing:.4px;font-size:15px}
 .name{text-align:center;font-weight:900;font-size:30px;letter-spacing:-1px;margin-top:2px;word-break:break-all;padding:0 20px}
 .name.rt{margin-top:10px;font-size:24px;word-break:normal;line-height:1.2}
 html[lang=ko] .name.rt{word-break:keep-all}
-.lvl{text-align:center;font-weight:700;font-size:14px;color:#555;margin-top:4px}
+.lvl{padding:0 24px;line-height:1.45;text-align:center;font-weight:700;font-size:14px;color:#555;margin-top:4px}
 .prog{margin:22px 26px 0}
 .prog .bar{height:14px;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;display:flex}
 .prog .bar i{flex:1;border-right:2px solid var(--ink)}
@@ -152,6 +152,7 @@ html[lang=ko] .name.rt{word-break:keep-all}
 .dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
 .dots i.ok{background:var(--ink)}
 .dots i.wrong{border-color:var(--red);background:var(--red)}
+.dots i.none{border-color:#ccc;border-style:dashed}
 
 /* ranking */
 .rk{padding:0 16px;display:flex;flex-direction:column;gap:6px;margin-top:12px}

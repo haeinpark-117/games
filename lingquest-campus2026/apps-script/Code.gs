@@ -36,7 +36,7 @@ var BUILDINGS = [
 var REGULAR = BUILDINGS.filter(function (b) { return b.id !== 'peace'; }).map(function (b) { return b.id; });
 
 var USER_HEADERS = ['username', 'display', 'section', 'char', 'lang', 'salt', 'hash', 'token', 'created'];
-var SCORE_HEADERS = ['timestamp', 'username', 'building', 'score', 'correct', 'total', 'roundId'];
+var SCORE_HEADERS = ['timestamp', 'username', 'building', 'score', 'correct', 'total', 'roundId', 'status'];
 
 /* ---------------- setup & admin ---------------- */
 
@@ -183,22 +183,27 @@ function computeState_() {
   ss.getSheetByName('Users').getDataRange().getValues().slice(1).forEach(function (r) {
     if (r[0]) users[r[0]] = { username: r[0], section: sec_(r[2]), char: r[3] };
   });
-  // best[user][building] = { score, t }  (t = first time that best was reached)
-  var best = {};
+  // best[user][building]  = best score from ANY round (finished, quit, or uncleared): used for the ranking total
+  // claim[user][building] = best score from CLEARED rounds only: decides who holds a building
+  // each = { score, t }  (t = first time that score was reached)
+  var best = {}, claim = {};
+  function keep(map, u, b, sc, t) {
+    map[u] = map[u] || {};
+    var cur = map[u][b];
+    if (!cur || sc > cur.score) map[u][b] = { score: sc, t: t };
+  }
   ss.getSheetByName('Scores').getDataRange().getValues().slice(1).forEach(function (r) {
     var u = r[1], b = r[2], sc = Number(r[3]), t = new Date(r[0]).getTime();
     if (!u || !users[u]) return;
-    if (Number(r[4]) < CONFIG.MIN_CORRECT) return;   // uncleared rounds never count
-    best[u] = best[u] || {};
-    var cur = best[u][b];
-    if (!cur || sc > cur.score) best[u][b] = { score: sc, t: t };
+    keep(best, u, b, sc, t);
+    if (Number(r[4]) >= CONFIG.MIN_CORRECT) keep(claim, u, b, sc, t);
   });
-  // holder per building: highest best; ties go to whoever reached it first
+  // holder per building: highest cleared score; ties go to whoever reached it first
   var holders = {};
   BUILDINGS.forEach(function (b) {
     var h = null;
-    Object.keys(best).forEach(function (u) {
-      var x = best[u][b.id];
+    Object.keys(claim).forEach(function (u) {
+      var x = claim[u][b.id];
       if (!x || x.score <= 0) return;
       if (!h || x.score > h.score || (x.score === h.score && x.t < h.t)) h = { username: u, score: x.score, t: x.t };
     });
@@ -319,11 +324,13 @@ function norm_(s) {
     .replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '').trim();
 }
 
-/** Grades responses in order. Shared logic with the client (web/app.js gradeOne/score). */
-function grade_(qs, responses) {
+/** Grades responses in order. Shared logic with the client (app.js liveScore).
+ *  null/'' = skipped (−20). undefined = not reached: in a quit round it scores nothing; in a full round it counts as a skip. */
+function grade_(qs, responses, partial) {
   var P = CONFIG.POINTS, streak = 0, score = 0, correct = 0, detail = [];
   qs.forEach(function (q, i) {
     var r = responses[i];
+    if (r === undefined && partial) { detail.push('none'); return; }
     if (r === null || r === undefined || r === '') { score += P.SKIP; streak = 0; detail.push('skip'); return; }
     var ok = q.type === 'MC'
       ? String(r).trim().toUpperCase() === q.answer.toUpperCase()
@@ -350,9 +357,12 @@ function submit_(req) {
   var qs = round.ids.map(function (id) { return byId[id]; }).filter(Boolean);
   var responses = round.ids.map(function (id) {
     var r = (req.responses || []).filter(function (x) { return x && x.id === id; })[0];
-    return r ? r.answer : null;
+    return r ? (r.answer == null ? null : r.answer) : undefined;
   });
-  var g = grade_(qs, responses);
+  var partial = !!req.partial;
+  var g = grade_(qs, responses, partial);
+  var answered = g.detail.filter(function (d) { return d !== 'none'; }).length;
+  if (partial && answered === 0) { cache.remove('round_' + req.roundId); return { result: null, state: publicState_(computeState_(), me) }; }
 
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
@@ -362,7 +372,7 @@ function submit_(req) {
     var prevHolder = before.holders[round.b];
     var prevBest = (before.best[me.username] || {})[round.b];
     SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Scores')
-      .appendRow([new Date(), me.username, round.b, g.score, g.correct, g.total, req.roundId]);
+      .appendRow([new Date(), me.username, round.b, g.score, g.correct, g.total, req.roundId, partial ? 'quit at ' + answered : 'finished']);
     cache.remove('state');
     var after = computeState_();
     var nowHolder = after.holders[round.b];
@@ -371,9 +381,9 @@ function submit_(req) {
     return {
       result: {
         building: round.b,
-        score: g.score, correct: g.correct, total: g.total, detail: g.detail,
+        score: g.score, correct: g.correct, total: g.total, detail: g.detail, partial: partial, answered: answered,
         cleared: g.correct >= CONFIG.MIN_CORRECT, minCorrect: CONFIG.MIN_CORRECT,
-        newBest: g.correct >= CONFIG.MIN_CORRECT && (!prevBest || g.score > prevBest.score),
+        newBest: !prevBest || g.score > prevBest.score,
         claimed: !!nowHolder && nowHolder.username === me.username && (!prevHolder || prevHolder.username !== me.username),
         defended: !!prevHolder && prevHolder.username === me.username,
         prevHolder: prevHolder ? { username: prevHolder.username, score: prevHolder.score } : null,

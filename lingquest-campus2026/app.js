@@ -29,9 +29,9 @@
       youHold: 'You hold it', toBeat: 'To beat', yourBest: 'Your best', open: 'Open', unclaimed: 'Unclaimed · be the first',
       palaceLocked: function (k) { return 'Hold ' + k + ' buildings at once to enter'; }, holdK: function (k) { return 'Hold ' + k; },
       holder: 'Holder', best: 'Your best', go: 'Start quest', back: 'Back',
-      rules: function (R) { return '<b>' + (R.round.MC + R.round.SA) + ' questions</b>: ' + R.round.MC + ' multiple choice (+' + R.points.MC + ') and ' + R.round.SA + ' short answer (+' + R.points.SA + '). From the <b>3rd correct answer in a row</b>, each correct answer adds +' + R.points.STREAK + '. Skip: ' + R.points.SKIP + '.'; },
+      rules: function (R) { return 'Quit any time: your score so far still counts toward the ranking. <b>' + (R.round.MC + R.round.SA) + ' questions</b>: ' + R.round.MC + ' multiple choice (+' + R.points.MC + ') and ' + R.round.SA + ' short answer (+' + R.points.SA + '). From the <b>3rd correct answer in a row</b>, each correct answer adds +' + R.points.STREAK + '. Skip: ' + R.points.SKIP + '.'; },
       claimRule: function (R) { return 'To clear a round, get <b>at least ' + R.minCorrect + ' correct</b>. A cleared round with a score <b>higher</b> than the current holder claims the building.'; },
-      quit: 'Quit this round? Your score will not be saved.', quitYes: 'Quit', quitNo: 'Keep playing',
+      quit: 'Quit now? Your score so far will be saved and counted in the ranking. (A quit round cannot claim a building.)', quitYes: 'Save and quit', quitNo: 'Keep playing', quitNone: 'Quit this round? You have not answered anything yet.', quitNoneYes: 'Quit', quitT: 'Score saved.', quitTag: 'QUIT · SAVED', quitSub: function (a, n, k) { return a + ' of ' + n + ' answered. Claiming needs ' + k + ' correct in a full round.'; },
       typeAnswer: 'Type your answer · case does not matter', submit: 'Submit', next: 'Next', finish: 'See result', skip: 'Skip −20',
       correct: 'Correct', wrong: 'Not quite', skipped: 'Skipped', answer: 'Answer: ',
       claimed: 'CLAIMED', claimedT: "It's yours now!", defended: 'STILL YOURS', defendedT: 'You kept your building.',
@@ -56,9 +56,9 @@
       youHold: '내가 점령 중', toBeat: '넘을 점수', yourBest: '내 최고', open: '도전', unclaimed: '빈 건물 · 첫 점령자가 되세요',
       palaceLocked: function (k) { return '건물 ' + k + '개를 동시에 점령하면 열립니다'; }, holdK: function (k) { return k + '개 점령'; },
       holder: '점령자', best: '내 최고', go: '퀘스트 시작', back: '뒤로',
-      rules: function (R) { return '<b>' + (R.round.MC + R.round.SA) + '문제</b>: 객관식 ' + R.round.MC + '개(+' + R.points.MC + '), 단답형 ' + R.round.SA + '개(+' + R.points.SA + '). <b>3연속 정답부터</b> 정답마다 +' + R.points.STREAK + '. 건너뛰기 ' + R.points.SKIP + '.'; },
+      rules: function (R) { return '중간에 그만둬도 그때까지의 점수는 랭킹에 반영됩니다. <b>' + (R.round.MC + R.round.SA) + '문제</b>: 객관식 ' + R.round.MC + '개(+' + R.points.MC + '), 단답형 ' + R.round.SA + '개(+' + R.points.SA + '). <b>3연속 정답부터</b> 정답마다 +' + R.points.STREAK + '. 건너뛰기 ' + R.points.SKIP + '.'; },
       claimRule: function (R) { return '<b>' + R.minCorrect + '문제 이상 맞혀야</b> 클리어입니다. 클리어한 판의 점수가 현재 점령자보다 <b>높으면</b> 건물을 점령합니다.'; },
-      quit: '이번 판을 그만둘까요? 점수는 저장되지 않습니다.', quitYes: '그만두기', quitNo: '계속하기',
+      quit: '지금 그만둘까요? 지금까지의 점수는 저장되어 랭킹에 반영됩니다. (중도 종료한 판으로는 건물을 점령할 수 없습니다.)', quitYes: '저장하고 그만두기', quitNo: '계속하기', quitNone: '이번 판을 그만둘까요? 아직 푼 문제가 없습니다.', quitNoneYes: '그만두기', quitT: '점수를 저장했습니다.', quitTag: '중도 종료 · 저장됨', quitSub: function (a, n, k) { return n + '문제 중 ' + a + '문제 풀이. 점령하려면 끝까지 풀어 ' + k + '문제 이상 맞혀야 합니다.'; },
       typeAnswer: '답을 입력하세요 · 대소문자 무관', submit: '제출', next: '다음', finish: '결과 보기', skip: '건너뛰기 −20',
       correct: '정답', wrong: '오답', skipped: '건너뜀', answer: '정답: ',
       claimed: 'CLAIMED', claimedT: '점령 성공!', defended: '수성 성공', defendedT: '건물을 지켰습니다.',
@@ -300,6 +300,7 @@
     var tag, title, sub = '';
     if (r.claimed) { tag = '<span class="tag pop">' + L.claimed + '</span>'; title = L.claimedT; sub = r.prevHolder ? '@' + esc(r.prevHolder.username) + ' ' + r.prevHolder.score + ' → ' + L.you + ' ' + r.score : ''; }
     else if (r.defended) { tag = '<span class="tag k">' + L.defended + '</span>'; title = L.defendedT; }
+    else if (r.partial) { tag = '<span class="tag k">' + L.quitTag + '</span>'; title = L.quitT; sub = L.quitSub(r.answered, r.total, r.minCorrect); }
     else if (r.cleared === false) { tag = '<span class="tag">' + L.failed + '</span>'; title = L.failT(r.minCorrect); }
     else { tag = '<span class="tag k">' + (r.newBest ? L.newBest : L.notYet) + '</span>'; title = r.toBeat != null ? L.notYetT(r.toBeat) : L.firstT; }
     var mine = r.claimed || r.defended;
@@ -385,13 +386,23 @@
       setScreen('quest');
     }).catch(function (e) { toast(errText(e)); setScreen('campus'); });
   }
-  function finishRound() {
+  // partial = quitting early: only the questions actually answered (or skipped) are sent
+  function roundPayload(R, partial) {
+    var responses = [];
+    R.questions.forEach(function (q, i) {
+      if (R.responses[i] !== undefined) responses.push({ id: q.id, answer: R.responses[i] });
+      else if (!partial) responses.push({ id: q.id, answer: null });
+    });
+    return { roundId: R.roundId, responses: responses, partial: !!partial };
+  }
+  function answeredCount(R) { return R.responses.filter(function (x) { return x !== undefined; }).length; }
+  function finishRound(partial) {
     var R = S.round;
     setScreen('saving');
-    var responses = R.questions.map(function (q, i) { return { id: q.id, answer: R.responses[i] == null ? null : R.responses[i] }; });
-    api('submit', { roundId: R.roundId, responses: responses }).then(function (d) {
-      S.state = d.state; S.result = d.result; S.round = null; setScreen('result');
-    }).catch(function (e) { toast(errText(e)); refresh('campus'); });
+    api('submit', roundPayload(R, partial)).then(function (d) {
+      S.state = d.state; S.round = null;
+      if (d.result) { S.result = d.result; setScreen('result'); } else setScreen('campus');
+    }).catch(function (e) { toast(errText(e)); S.round = null; refresh('campus'); });
   }
 
   app.addEventListener('click', function (e) {
@@ -417,7 +428,10 @@
     else if (act === 'skip') answer(null);
     else if (act === 'sa') { var v = document.getElementById('sa').value.trim(); if (v) answer(v); else document.getElementById('sa').focus(); }
     else if (act === 'next') { if (S.round.i + 1 < S.round.questions.length) { S.round.i++; render(); window.scrollTo(0, 0); } else finishRound(); }
-    else if (act === 'quit') confirmBox(t().quit, t().quitYes, t().quitNo, function () { S.round = null; setScreen('campus'); });
+    else if (act === 'quit') {
+      if (answeredCount(S.round)) confirmBox(t().quit, t().quitYes, t().quitNo, function () { finishRound(true); });
+      else confirmBox(t().quitNone, t().quitNoneYes, t().quitNo, function () { S.round = null; setScreen('campus'); });
+    }
   });
   app.addEventListener('input', function (e) { if (e.target.id === 'sa' && S.round) S.round.draft = e.target.value; });
   app.addEventListener('submit', function (e) {
@@ -449,6 +463,14 @@
     }
   });
   window.addEventListener('beforeunload', function (e) { if (S.screen === 'quest') { e.preventDefault(); e.returnValue = ''; } });
+  // closing the tab or leaving the page mid-round still saves what was answered
+  window.addEventListener('pagehide', function () {
+    var R = S.round;
+    if (S.screen !== 'quest' || !R || !answeredCount(R) || !navigator.sendBeacon) return;
+    var body = Object.assign({ action: 'submit', token: S.token }, roundPayload(R, true));
+    try { navigator.sendBeacon(CFG.API_URL, new Blob([JSON.stringify(body)], { type: 'text/plain' })); } catch (e) { }
+    S.round = null;
+  });
 
   /* ---------- boot ---------- */
   render();
