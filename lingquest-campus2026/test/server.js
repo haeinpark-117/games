@@ -5,7 +5,7 @@ const sheets = {};
 function makeSheet(name, rows) {
   const s = { name, rows: rows || [],
     getDataRange() { return { getValues: () => s.rows.map(r => r.slice()) }; },
-    appendRow(r) { s.rows.push(r.slice()); },
+    appendRow(r) { s.rows.push(r.map(v => typeof v === 'string' && v[0] === "'" ? v.slice(1) : v)); },  // Sheets drops a leading apostrophe
     getLastRow() { return s.rows.length; },
     setFrozenRows() {},
     getRange(r, c, nr, nc) {

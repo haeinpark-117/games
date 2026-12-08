@@ -74,7 +74,7 @@ function resetPassword(username, newPassword) {
 
 /** Sheets turns "00" into the number 0; always read sections back as two-digit text. */
 function sec_(v) {
-  var s = String(v == null ? '' : v).trim();
+  var s = String(v == null ? '' : v).trim().replace(/^'/, '');
   return /^\d$/.test(s) ? '0' + s : s;
 }
 

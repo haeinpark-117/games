@@ -322,6 +322,12 @@
   function vRanking() {
     var L = t(), st = S.state, me = st.me.username, f = S.rankFilter;
     var rows = st.ranking.filter(function (r) { return f === 'all' || r.section === f; });
+    // within a section tab, rank among that section only (ties share a rank)
+    var prev = null, rk = 0;
+    rows = rows.map(function (r, i) {
+      if (!prev || r.held !== prev.held || r.total !== prev.total) rk = i + 1;
+      prev = r; return Object.assign({}, r, { rank: rk });
+    });
     var segs = [['all', L.all]].concat(SECTIONS.map(function (s) { return [s, s]; }))
       .map(function (x) { return '<button data-rf="' + x[0] + '" class="' + (f === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
     var list = rows.length ? rows.map(function (r) {
