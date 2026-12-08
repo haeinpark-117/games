@@ -32,7 +32,7 @@
       rules: function (R) { return 'Quit any time: your score so far still counts toward the ranking. <b>' + (R.round.MC + R.round.SA) + ' questions</b>: ' + R.round.MC + ' multiple choice (+' + R.points.MC + ') and ' + R.round.SA + ' short answer (+' + R.points.SA + '). From the <b>3rd correct answer in a row</b>, each correct answer adds +' + R.points.STREAK + '. Skip: ' + R.points.SKIP + '.'; },
       claimRule: function (R) { return 'To clear a round, get <b>at least ' + R.minCorrect + ' correct</b>. A cleared round with a score <b>higher</b> than the current holder claims the building.'; },
       quit: 'Quit now? Your score so far will be saved and counted in the ranking. (A quit round cannot claim a building.)', quitYes: 'Save and quit', quitNo: 'Keep playing', quitNone: 'Quit this round? You have not answered anything yet.', quitNoneYes: 'Quit', quitT: 'Score saved.', quitTag: 'QUIT · SAVED', quitSub: function (a, n, k) { return a + ' of ' + n + ' answered. Claiming needs ' + k + ' correct in a full round.'; },
-      typeAnswer: 'Type your answer · case does not matter', treeHint: 'Drag a label onto each box, or tap a label and then a box. Tap a filled box to clear it.', treeWrong: 'Red boxes show the correct label underneath.', submit: 'Submit', next: 'Next', finish: 'See result', skip: 'Skip −20',
+      typeAnswer: 'Type your answer · case does not matter', treeHint: 'Tap the first and last word of a phrase (or one word), then tap its label. Build every node, including word categories. Tap a node to delete it.', treeWrong: 'Red nodes in your tree are wrong; red nodes in the correct tree are the ones you missed.', treeYours: 'YOUR TREE', treeCorrect: 'CORRECT TREE', treeReset: 'Start over', treeSelectFirst: 'Select the word(s) first.', submit: 'Submit', next: 'Next', finish: 'See result', skip: 'Skip −20',
       correct: 'Correct', wrong: 'Not quite', skipped: 'Skipped', answer: 'Answer: ',
       claimed: 'CLAIMED', claimedT: "It's yours now!", defended: 'STILL YOURS', defendedT: 'You kept your building.',
       newBest: 'NEW BEST', notYet: 'NOT YET', notYetT: function (s) { return 'Score above ' + s + ' to claim it.'; },
@@ -59,7 +59,7 @@
       rules: function (R) { return '중간에 그만둬도 그때까지의 점수는 랭킹에 반영됩니다. <b>' + (R.round.MC + R.round.SA) + '문제</b>: 객관식 ' + R.round.MC + '개(+' + R.points.MC + '), 단답형 ' + R.round.SA + '개(+' + R.points.SA + '). <b>3연속 정답부터</b> 정답마다 +' + R.points.STREAK + '. 건너뛰기 ' + R.points.SKIP + '.'; },
       claimRule: function (R) { return '<b>' + R.minCorrect + '문제 이상 맞혀야</b> 클리어입니다. 클리어한 판의 점수가 현재 점령자보다 <b>높으면</b> 건물을 점령합니다.'; },
       quit: '지금 그만둘까요? 지금까지의 점수는 저장되어 랭킹에 반영됩니다. (중도 종료한 판으로는 건물을 점령할 수 없습니다.)', quitYes: '저장하고 그만두기', quitNo: '계속하기', quitNone: '이번 판을 그만둘까요? 아직 푼 문제가 없습니다.', quitNoneYes: '그만두기', quitT: '점수를 저장했습니다.', quitTag: '중도 종료 · 저장됨', quitSub: function (a, n, k) { return n + '문제 중 ' + a + '문제 풀이. 점령하려면 끝까지 풀어 ' + k + '문제 이상 맞혀야 합니다.'; },
-      typeAnswer: '답을 입력하세요 · 대소문자 무관', treeHint: '라벨을 빈칸으로 끌어다 놓거나, 라벨을 누른 뒤 빈칸을 누르세요. 채운 칸을 누르면 비워집니다.', treeWrong: '빨간 칸 아래에 정답 라벨이 표시됩니다.', submit: '제출', next: '다음', finish: '결과 보기', skip: '건너뛰기 −20',
+      typeAnswer: '답을 입력하세요 · 대소문자 무관', treeHint: '구의 첫 단어와 마지막 단어를 누르고(한 단어면 그 단어만) 라벨을 누르세요. 품사까지 모든 노드를 직접 만들어야 합니다. 만든 노드를 누르면 지워집니다.', treeWrong: '내 트리의 빨간 노드는 틀린 노드이고, 정답 트리의 빨간 노드는 빠뜨린 노드입니다.', treeYours: '내가 그린 트리', treeCorrect: '정답 트리', treeReset: '처음부터 다시', treeSelectFirst: '먼저 단어를 선택하세요.', submit: '제출', next: '다음', finish: '결과 보기', skip: '건너뛰기 −20',
       correct: '정답', wrong: '오답', skipped: '건너뜀', answer: '정답: ',
       claimed: 'CLAIMED', claimedT: '점령 성공!', defended: '수성 성공', defendedT: '건물을 지켰습니다.',
       newBest: '최고 기록', notYet: '점령 실패', notYetT: function (s) { return s + '점보다 높아야 점령합니다.'; },
@@ -245,73 +245,101 @@
     return String(s == null ? '' : s).toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
       .replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '').trim();
   }
-  /* ---------- tree questions ---------- */
+  /* ---------- tree questions: students BUILD the tree ----------
+     A tree is a set of labeled spans over the words (or morphemes): "NP:0-1" = an NP covering words 0..1.
+     Students select a run of words, then tap a label. Grading = exact match of the span set. */
   function parseTree(str) {
     var toks = String(str).replace(/\[/g, ' [ ').replace(/\]/g, ' ] ').split(/\s+/).filter(Boolean), i = 0;
     function node() { i++; var n = { label: toks[i++], kids: [] }; while (toks[i] !== ']') { if (toks[i] === '[') n.kids.push(node()); else n.kids.push(toks[i++]); } i++; return n; }
     return node();
   }
-  function treeLabels(str) { var out = []; (function walk(n) { out.push(n.label); n.kids.forEach(function (k) { if (typeof k !== 'string') walk(k); }); })(parseTree(str)); return out; }
-  // lay out: leaves evenly along the bottom row, each labeled node centered over its children
-  function layoutTree(str) {
-    var root = parseTree(str), nodes = [], leaves = [], maxD = 0;
-    (function walk(n, d) {
-      n.d = d; maxD = Math.max(maxD, d); n.k = nodes.length; nodes.push(n);
-      n.kids = n.kids.map(function (k) { if (typeof k === 'string') { var l = { leaf: k, d: d + 1 }; leaves.push(l); return l; } walk(k, d + 1); return k; });
-    })(root, 0);
-    // leaf widths follow word length so long words do not collide; x is the center in px
+  function treeInfo(str) {
+    var words = [], spans = [];
+    (function walk(n) {
+      var s = words.length;
+      n.kids.forEach(function (k) { if (typeof k === 'string') words.push(k); else walk(k); });
+      spans.push(n.label + ':' + s + '-' + (words.length - 1));
+    })(parseTree(str));
+    return { words: words, spans: spans };
+  }
+  function treeAnswer(str) { return treeInfo(str).spans.slice().sort(); }
+  var PHRASAL = { S: 1, NP: 2, VP: 2, PP: 3 };
+  function chipSets(q) {
+    return /^MO/.test(q.id) ? [['N', 'V', 'A'], []] : [['S', 'NP', 'VP', 'PP'], ['Det', 'Adj', 'N', 'V', 'P', 'Pro', 'PN']];
+  }
+  // build a drawable tree from a list of "Label:s-e" spans (spans may be wrong or overlapping; draw anyway)
+  function layoutSpans(words, spanList) {
+    var nodes = spanList.map(function (sp, k) {
+      var m = /^(.+):(\d+)-(\d+)$/.exec(sp);
+      return { label: m[1], s: +m[2], e: +m[3], key: sp, k: k, kids: [] };
+    });
+    // larger spans above smaller; same span: phrasal labels above lexical ones
+    var rank = function (n) { return PHRASAL[n.label] || 9; };
+    var ord = nodes.slice().sort(function (a, b) { return (b.e - b.s) - (a.e - a.s) || rank(a) - rank(b); });
+    ord.forEach(function (n, i) {
+      n.parent = null;
+      for (var j = i - 1; j >= 0; j--) { var p = ord[j]; if (p.s <= n.s && p.e >= n.e) { n.parent = p; break; } }
+    });
     var acc = 0;
-    leaves.forEach(function (l) { l.w = Math.max(42, l.leaf.length * 7 + 12); l.x = acc + l.w / 2; acc += l.w; });
-    var total = acc;
-    (function place(n) { if (n.leaf !== undefined) return n.x; var xs = n.kids.map(place); n.x = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2; return n.x; })(root);
-    return { root: root, nodes: nodes, leaves: leaves, depth: maxD + 1, total: total };
+    var leaves = words.map(function (w, i) { var l = { leaf: w, i: i, w: Math.max(42, w.length * 7 + 12) }; l.x = acc + l.w / 2; acc += l.w; return l; });
+    leaves.forEach(function (l) {
+      var best = null;
+      ord.forEach(function (n) { if (n.s <= l.i && n.e >= l.i) best = n; });   // deepest container (ord is outer → inner)
+      l.parent = best;
+    });
+    function depth(n) { return n.parent ? depth(n.parent) + 1 : 0; }
+    var maxD = 0;
+    nodes.forEach(function (n) { n.d = depth(n); maxD = Math.max(maxD, n.d); n.x = (leaves[n.s].x + leaves[n.e].x) / 2; });
+    return { nodes: nodes, leaves: leaves, depth: nodes.length ? maxD + 1 : 0, total: acc };
   }
   function treeState(R) {
     var q = R.questions[R.i];
     if (!R.trees) R.trees = {};
-    if (!R.trees[R.i]) {
-      var labs = treeLabels(q.tree), bank = labs.map(function (l, j) { return { id: j, label: l }; });
-      for (var a = bank.length - 1; a > 0; a--) { var b = Math.floor(Math.random() * (a + 1)); var tmp = bank[a]; bank[a] = bank[b]; bank[b] = tmp; }
-      R.trees[R.i] = { slots: labs.map(function () { return null; }), bank: bank, sel: null };
-    }
+    if (!R.trees[R.i]) R.trees[R.i] = { spans: [], a: null, b: null };
     return R.trees[R.i];
   }
-  function vTree(q, T, done, userLabels) {
-    var L = layoutTree(q.tree), H = 46;
+  function drawTree(words, spanList, opts) {
+    var L = layoutSpans(words, spanList), H = 44;
     var avail = Math.min(window.innerWidth || 390, 430) - 20;
     var sc = Math.min(1, avail / L.total), width = Math.max(L.total * sc, 260), off = (width - L.total * sc) / 2;
-    var height = L.depth * H + 30;
-    var X = function (x) { return off + x * sc; }, Y = function (d) { return 20 + d * H; };
-    var leafY = Y(L.depth);
+    var X = function (x) { return off + x * sc; }, Y = function (d) { return 18 + d * H; };
+    var leafY = Y(Math.max(L.depth, 1)), height = leafY + 22;
     var lines = '';
-    L.nodes.forEach(function (n) { n.kids.forEach(function (k) { lines += '<line x1="' + X(n.x) + '" y1="' + (Y(n.d) + 13) + '" x2="' + X(k.x) + '" y2="' + ((k.leaf !== undefined ? leafY : Y(k.d)) - 13) + '"/>'; }); });
-    var correct = treeLabels(q.tree);
-    var slots = L.nodes.map(function (n) {
-      var v = done ? userLabels[n.k] : (T.slots[n.k] != null ? T.bank.filter(function (c) { return c.id === T.slots[n.k]; })[0].label : '');
-      var cls = 'slot' + (v ? ' full' : '') + (done ? (v === correct[n.k] ? ' right' : ' wrong') : '');
-      return '<button class="' + cls + '" data-slot="' + n.k + '" style="left:' + X(n.x) + 'px;top:' + Y(n.d) + 'px"' + (done ? ' disabled' : '') + '>' + esc(v || '') +
-        (done && v !== correct[n.k] ? '<i>' + esc(correct[n.k]) + '</i>' : '') + '</button>';
+    L.nodes.forEach(function (n) { if (n.parent) lines += '<line x1="' + X(n.parent.x) + '" y1="' + (Y(n.parent.d) + 12) + '" x2="' + X(n.x) + '" y2="' + (Y(n.d) - 12) + '"/>'; });
+    L.leaves.forEach(function (l) { if (l.parent) lines += '<line x1="' + X(l.parent.x) + '" y1="' + (Y(l.parent.d) + 12) + '" x2="' + X(l.x) + '" y2="' + (leafY - 12) + '"/>'; });
+    var good = opts.correct || null, mine = opts.mine || null;
+    var nodesHtml = L.nodes.map(function (n) {
+      var cls = 'node' + (good ? (good.indexOf(n.key) >= 0 ? ' right' : ' wrong') : '') + (mine ? (mine.indexOf(n.key) >= 0 ? '' : ' missing') : '');
+      return '<button class="' + cls + '"' + (opts.editable ? ' data-rmspan="' + esc(n.key) + '"' : ' disabled') + ' style="left:' + X(n.x) + 'px;top:' + Y(n.d) + 'px">' + esc(n.label) + '</button>';
     }).join('');
-    var leaves = L.leaves.map(function (l) { return '<span class="leaf" style="left:' + X(l.x) + 'px;top:' + leafY + 'px;font-size:' + Math.round(13 * Math.max(sc, .8)) + 'px">' + esc(l.leaf) + '</span>'; }).join('');
-    var html = '<div class="treewrap"><div class="tree" style="width:' + width + 'px;height:' + (height + 12) + 'px"><svg width="' + width + '" height="' + (height + 12) + '">' + lines + '</svg>' + slots + leaves + '</div></div>';
-    if (!done) {
-      var used = T.slots.filter(function (x) { return x != null; });
-      html += '<div class="chips">' + T.bank.map(function (c) {
-        var u = used.indexOf(c.id) >= 0;
-        return '<button class="chip' + (u ? ' used' : '') + (T.sel === c.id ? ' sel' : '') + '" data-chip="' + c.id + '"' + (u ? ' disabled' : '') + '>' + esc(c.label) + '</button>';
-      }).join('') + '</div>';
-    }
-    return html;
+    var T = opts.state, lo = T && T.a != null ? Math.min(T.a, T.b) : -1, hi = T && T.a != null ? Math.max(T.a, T.b) : -2;
+    var leavesHtml = L.leaves.map(function (l) {
+      var sel = l.i >= lo && l.i <= hi;
+      return (opts.editable ? '<button class="leaf btn' + (sel ? ' sel' : '') + '" data-word="' + l.i + '"' : '<span class="leaf"') +
+        ' style="left:' + X(l.x) + 'px;top:' + leafY + 'px;font-size:' + Math.round(13 * Math.max(sc, .8)) + 'px">' + esc(l.leaf) + (opts.editable ? '</button>' : '</span>');
+    }).join('');
+    return '<div class="treewrap"><div class="tree" style="width:' + width + 'px;height:' + height + 'px"><svg width="' + width + '" height="' + height + '">' + lines + '</svg>' + nodesHtml + leavesHtml + '</div></div>';
   }
-  function placeChip(slot, chipId) {
-    var T = treeState(S.round);
-    var prev = T.slots.indexOf(chipId); if (prev >= 0) T.slots[prev] = null;
-    T.slots[slot] = chipId; T.sel = null; render();
+  function vTree(q, T, done, userSpans) {
+    var info = treeInfo(q.tree), L = t();
+    if (done) {
+      var correct = treeAnswer(q.tree), mine = Array.isArray(userSpans) ? userSpans : [];
+      var ok = JSON.stringify(mine.slice().sort()) === JSON.stringify(correct);
+      return '<p class="treecap">' + L.treeYours + '</p>' + drawTree(info.words, mine, { correct: correct }) +
+        (ok ? '' : '<p class="treecap">' + L.treeCorrect + '</p>' + drawTree(info.words, info.spans, { mine: mine }));
+    }
+    var sets = chipSets(q), hasSel = T.a != null;
+    var chip = function (l) { return '<button class="chip' + (hasSel ? '' : ' off') + '" data-lab="' + l + '">' + l + '</button>'; };
+    return drawTree(info.words, T.spans, { editable: true, state: T }) +
+      '<div class="chips">' + sets[0].map(chip).join('') + '</div>' +
+      (sets[1].length ? '<div class="chips small">' + sets[1].map(chip).join('') + '</div>' : '') +
+      '<p class="treehint">' + L.treeHint + '</p>' +
+      (T.spans.length ? '<button class="link" data-act="treereset">' + L.treeReset + '</button>' : '');
   }
 
   function isRight(q, r) {
     if (r == null || r === '') return null;
-    if (q.type === 'TREE') return JSON.stringify(r) === JSON.stringify(treeLabels(q.tree));
+    if (q.type === 'TREE') return Array.isArray(r) && JSON.stringify(r.slice().sort()) === JSON.stringify(treeAnswer(q.tree));
     return q.type === 'MC' ? String(r).toUpperCase() === String(q.answer).toUpperCase() : q.accepted.map(norm).indexOf(norm(r)) >= 0;
   }
   function liveScore() {
@@ -340,7 +368,7 @@
         return '<button class="opt ' + cls + '" data-opt="' + Lt + '"' + (done ? ' disabled style="opacity:' + (cls === 'dim' ? '.4' : '1') + '"' : '') + '><span class="L">' + Lt + '</span><span>' + esc(o) + '</span></button>';
       }).join('') + '</div>';
     } else if (q.type === 'TREE') {
-      html += vTree(q, done ? null : treeState(R), done, r) + (done ? '' : '<p class="treehint">' + L.treeHint + '</p>');
+      html += vTree(q, done ? null : treeState(R), done, r);
     } else {
       html += '<form id="saf" class="sa"><input id="sa" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(done ? (r || '') : (R.draft || '')) + '"' + (done ? ' disabled' : '') + ' aria-label="answer"><small>' + L.typeAnswer + '</small></form>';
     }
@@ -354,7 +382,7 @@
     } else {
       html += '<div class="qactions"><button class="skip" data-act="skip">' + L.skip + '</button>' +
         (q.type === 'SA' ? '<button class="cta" data-act="sa">' + L.submit + '</button>' : '') +
-        (q.type === 'TREE' ? '<button class="cta" data-act="tree"' + (treeState(R).slots.indexOf(null) >= 0 ? ' disabled' : '') + '>' + L.submit + '</button>' : '') + '</div>';
+        (q.type === 'TREE' ? '<button class="cta" data-act="tree"' + (treeState(R).spans.length ? '' : ' disabled') + '>' + L.submit + '</button>' : '') + '</div>';
     }
     return html;
   }
@@ -488,12 +516,21 @@
       S.building = d.bld; setScreen('building'); return;
     }
     if (d.opt) { answer(d.opt); return; }
-    if (d.chip !== undefined) { var T0 = treeState(S.round), id0 = +d.chip; T0.sel = T0.sel === id0 ? null : id0; render(); return; }
-    if (d.slot !== undefined) {
-      var T1 = treeState(S.round), k = +d.slot;
-      if (T1.sel != null) placeChip(k, T1.sel); else if (T1.slots[k] != null) { T1.slots[k] = null; render(); }
-      return;
+    if (d.word !== undefined) {   // 1st tap = start of the run, 2nd tap = end; tapping a lone selected word clears it
+      var Tw = treeState(S.round), w = +d.word;
+      if (Tw.a == null || (Tw.a !== Tw.b)) { Tw.a = w; Tw.b = w; }
+      else if (Tw.a === w) { Tw.a = Tw.b = null; }
+      else Tw.b = w;
+      render(); return;
     }
+    if (d.lab !== undefined) {
+      var Tl = treeState(S.round);
+      if (Tl.a == null) { toast(t().treeSelectFirst); return; }
+      var key = d.lab + ':' + Math.min(Tl.a, Tl.b) + '-' + Math.max(Tl.a, Tl.b);
+      if (Tl.spans.indexOf(key) < 0) Tl.spans.push(key);
+      Tl.a = Tl.b = null; render(); return;
+    }
+    if (d.rmspan !== undefined) { var Tr = treeState(S.round); Tr.spans = Tr.spans.filter(function (x) { return x !== d.rmspan; }); render(); return; }
     var act = d.act;
     if (act === 'lang') { S.lang = S.lang === 'en' ? 'ko' : 'en'; sset('lq_lang', S.lang); render(); }
     else if (act === 'logout') logout();
@@ -501,7 +538,8 @@
     else if (act === 'start') startRound(S.building);
     else if (act === 'again') startRound(S.result.building);
     else if (act === 'skip') answer(null);
-    else if (act === 'tree') { var T2 = treeState(S.round); if (T2.slots.indexOf(null) < 0) answer(T2.slots.map(function (id) { return T2.bank.filter(function (c) { return c.id === id; })[0].label; })); }
+    else if (act === 'tree') { var T2 = treeState(S.round); if (T2.spans.length) answer(T2.spans.slice()); }
+    else if (act === 'treereset') { var T3 = treeState(S.round); T3.spans = []; T3.a = T3.b = null; render(); }
     else if (act === 'sa') { var v = document.getElementById('sa').value.trim(); if (v) answer(v); else document.getElementById('sa').focus(); }
     else if (act === 'next') { if (S.round.i + 1 < S.round.questions.length) { S.round.i++; render(); window.scrollTo(0, 0); } else finishRound(); }
     else if (act === 'quit') {
@@ -509,30 +547,6 @@
       else confirmBox(t().quitNone, t().quitNoneYes, t().quitNo, function () { S.round = null; setScreen('campus'); });
     }
   });
-  // drag a chip onto a slot (mouse and touch). A tap without movement falls through to the click handler.
-  var drag = null;
-  app.addEventListener('pointerdown', function (e) {
-    var chip = e.target.closest('.chip'); if (!chip || chip.disabled) return;
-    drag = { id: +chip.dataset.chip, x: e.clientX, y: e.clientY, ghost: null, label: chip.textContent };
-  });
-  window.addEventListener('pointermove', function (e) {
-    if (!drag) return;
-    if (!drag.ghost && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
-    if (!drag.ghost) { drag.ghost = document.createElement('div'); drag.ghost.className = 'chip ghost'; drag.ghost.textContent = drag.label; document.body.appendChild(drag.ghost); }
-    drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
-    e.preventDefault();
-  }, { passive: false });
-  window.addEventListener('pointerup', function (e) {
-    if (!drag) return;
-    var d0 = drag; drag = null;
-    if (!d0.ghost) return;
-    d0.ghost.remove();
-    var el = document.elementFromPoint(e.clientX, e.clientY), slot = el && el.closest('.slot');
-    if (slot && !slot.disabled) placeChip(+slot.dataset.slot, d0.id);
-    suppressClick = true; setTimeout(function () { suppressClick = false; }, 0);
-  });
-  var suppressClick = false;
-  app.addEventListener('click', function (e) { if (suppressClick) { e.stopImmediatePropagation(); suppressClick = false; } }, true);
   app.addEventListener('input', function (e) { if (e.target.id === 'sa' && S.round) S.round.draft = e.target.value; });
   app.addEventListener('submit', function (e) {
     e.preventDefault();

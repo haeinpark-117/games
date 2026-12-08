@@ -2,7 +2,7 @@ const { ctx } = require('./server.js');
 const call = o => JSON.parse(ctx.doPost({ postData: { contents: JSON.stringify(o) } }).body);
 const assert = require('assert');
 const a = call({ action: 'register', username: 'treeman', password: 'pw12', section: '00', char: 'kiwi' });
-const labels = s => { const t = s.replace(/\[/g, ' [ ').replace(/\]/g, ' ] ').split(/\s+/).filter(Boolean), o = []; t.forEach((x, i) => { if (x === '[') o.push(t[i + 1]); }); return o; };
+const labels = require('./spans.js');
 for (const [b, nt] of [['hotel', 2], ['main', 2], ['cheong', 0], ['peace', 1]]) {
   if (b === 'peace') continue;
   const s = call({ action: 'start', token: a.token, building: b });
@@ -15,7 +15,7 @@ for (const [b, nt] of [['hotel', 2], ['main', 2], ['cheong', 0], ['peace', 1]]) 
 }
 // wrong tree gets no points
 const s = call({ action: 'start', token: a.token, building: 'hotel' });
-const resp = s.questions.map(q => ({ id: q.id, answer: q.type === 'MC' ? q.answer : q.type === 'TREE' ? labels(q.tree).reverse() : q.accepted[0] }));
+const resp = s.questions.map(q => ({ id: q.id, answer: q.type === 'MC' ? q.answer : q.type === 'TREE' ? labels(q.tree).slice(1) : q.accepted[0] }));
 const r = call({ action: 'submit', token: a.token, roundId: s.roundId, responses: resp });
 console.log('two wrong trees ->', r.result.correct, r.result.score); assert.equal(r.result.correct, 18);
 console.log('TREE OK');

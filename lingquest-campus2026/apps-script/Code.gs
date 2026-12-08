@@ -264,11 +264,17 @@ function publicState_(st, me) {
 
 /* ---------------- questions & rounds ---------------- */
 
-/** Labels of a bracketed tree in preorder: "[S [NP [Pro She]] [VP ...]]" -> ["S","NP","Pro","VP",...] */
-function treeLabels_(s) {
-  var toks = String(s).replace(/\[/g, ' [ ').replace(/\]/g, ' ] ').split(/\s+/).filter(String), out = [];
-  for (var i = 0; i < toks.length; i++) if (toks[i] === '[') out.push(toks[i + 1]);
-  return out;
+/** Spans of a bracketed tree, sorted: "[S [NP [Pro She]] ...]" -> ["NP:0-0","Pro:0-0","S:0-3",...]
+ *  Students build the tree themselves, so grading compares these label+span sets. */
+function treeSpans_(str) {
+  var toks = String(str).replace(/\[/g, ' [ ').replace(/\]/g, ' ] ').split(/\s+/).filter(String), i = 0, w = 0, out = [];
+  function node() {
+    i++; var label = toks[i++], s = w;
+    while (toks[i] !== ']') { if (toks[i] === '[') node(); else { w++; i++; } }
+    i++; out.push(label + ':' + s + '-' + (w - 1));
+  }
+  node();
+  return out.sort();
 }
 
 function loadQuestions_() {
@@ -287,7 +293,7 @@ function loadQuestions_() {
     var type = String(r[c.type]).trim().toUpperCase();
     var q = { id: id, prefix: id.split('-')[0], type: type, q: String(r[c.q]), answer: String(r[c.ans]).trim(), explanation: String(r[c.ex] || '') };
     if (type === 'MC') q.options = [r[c.a], r[c.b], r[c.c], r[c.d]].map(String);
-    else if (type === 'TREE') q.labels = treeLabels_(q.answer);
+    else if (type === 'TREE') q.spans = treeSpans_(q.answer);
     else q.accepted = String(r[c.acc] || q.answer).split('|').map(function (s) { return s.trim(); }).filter(String);
     out.push(q);
   });
@@ -343,7 +349,7 @@ function grade_(qs, responses, partial) {
     if (r === undefined && partial) { detail.push('none'); return; }
     if (r === null || r === undefined || r === '') { score += P.SKIP; streak = 0; detail.push('skip'); return; }
     var ok = q.type === 'TREE'
-      ? JSON.stringify((Array.isArray(r) ? r : []).map(String)) === JSON.stringify(q.labels)
+      ? JSON.stringify((Array.isArray(r) ? r : []).map(String).sort()) === JSON.stringify(q.spans)
       : q.type === 'MC'
       ? String(r).trim().toUpperCase() === q.answer.toUpperCase()
       : q.accepted.map(norm_).indexOf(norm_(r)) >= 0;
