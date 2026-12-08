@@ -72,6 +72,12 @@ function resetPassword(username, newPassword) {
   throw new Error('No such user: ' + username);
 }
 
+/** Sheets turns "00" into the number 0; always read sections back as two-digit text. */
+function sec_(v) {
+  var s = String(v == null ? '' : v).trim();
+  return /^\d$/.test(s) ? '0' + s : s;
+}
+
 function ensureSheet_(ss, name, headers) {
   var sh = ss.getSheetByName(name);
   if (!sh) sh = ss.insertSheet(name);
@@ -125,7 +131,7 @@ function register_(req) {
     var rows = sh.getDataRange().getValues();
     for (var i = 1; i < rows.length; i++) if (String(rows[i][0]) === username) throw new Error('USERNAME_TAKEN');
     var salt = Utilities.getUuid(), token = Utilities.getUuid();
-    sh.appendRow([username, username, String(req.section), ch, lang, salt, hash_(salt, pw), token, new Date()]);
+    sh.appendRow([username, username, "'" + String(req.section), ch, lang, salt, hash_(salt, pw), token, new Date()]);
     CacheService.getScriptCache().remove('state');
     return { token: token, me: { username: username, section: String(req.section), char: ch, lang: lang } };
   } finally { lock.releaseLock(); }
@@ -139,7 +145,7 @@ function login_(req) {
     if (String(r[0]) === username) {
       if (hash_(r[5], String(req.password || '')) !== r[6]) throw new Error('WRONG_PASSWORD');
       // The token is kept (not rotated), so logging in on a phone does not log out the laptop.
-      return { token: r[7], me: { username: r[0], section: String(r[2]), char: r[3], lang: r[4] } };
+      return { token: r[7], me: { username: r[0], section: sec_(r[2]), char: r[3], lang: r[4] } };
     }
   }
   throw new Error('NO_SUCH_USER');
@@ -149,7 +155,7 @@ function userByToken_(token) {
   if (!token) throw new Error('AUTH');
   var rows = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Users').getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) {
-    if (rows[i][7] === token) return { username: rows[i][0], section: String(rows[i][2]), char: rows[i][3], lang: rows[i][4] };
+    if (rows[i][7] === token) return { username: rows[i][0], section: sec_(rows[i][2]), char: rows[i][3], lang: rows[i][4] };
   }
   throw new Error('AUTH');
 }
@@ -175,7 +181,7 @@ function computeState_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var users = {};
   ss.getSheetByName('Users').getDataRange().getValues().slice(1).forEach(function (r) {
-    if (r[0]) users[r[0]] = { username: r[0], section: String(r[2]), char: r[3] };
+    if (r[0]) users[r[0]] = { username: r[0], section: sec_(r[2]), char: r[3] };
   });
   // best[user][building] = { score, t }  (t = first time that best was reached)
   var best = {};
