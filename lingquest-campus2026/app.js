@@ -32,7 +32,7 @@
       rules: function (R) { return 'Quit any time: your score so far still counts toward the ranking. <b>' + (R.round.MC + R.round.SA) + ' questions</b>: ' + R.round.MC + ' multiple choice (+' + R.points.MC + ') and ' + R.round.SA + ' short answer (+' + R.points.SA + '). From the <b>3rd correct answer in a row</b>, each correct answer adds +' + R.points.STREAK + '. Skip: ' + R.points.SKIP + '.'; },
       claimRule: function (R) { return 'To clear a round, get <b>at least ' + R.minCorrect + ' correct</b>. A cleared round with a score <b>higher</b> than the current holder claims the building.'; },
       quit: 'Quit now? Your score so far will be saved and counted in the ranking. (A quit round cannot claim a building.)', quitYes: 'Save and quit', quitNo: 'Keep playing', quitNone: 'Quit this round? You have not answered anything yet.', quitNoneYes: 'Quit', quitT: 'Score saved.', quitTag: 'QUIT · SAVED', quitSub: function (a, n, k) { return a + ' of ' + n + ' answered. Claiming needs ' + k + ' correct in a full round.'; },
-      typeAnswer: 'Type your answer · case does not matter', submit: 'Submit', next: 'Next', finish: 'See result', skip: 'Skip −20',
+      typeAnswer: 'Type your answer · case does not matter', treeHint: 'Drag a label onto each box, or tap a label and then a box. Tap a filled box to clear it.', treeWrong: 'Red boxes show the correct label underneath.', submit: 'Submit', next: 'Next', finish: 'See result', skip: 'Skip −20',
       correct: 'Correct', wrong: 'Not quite', skipped: 'Skipped', answer: 'Answer: ',
       claimed: 'CLAIMED', claimedT: "It's yours now!", defended: 'STILL YOURS', defendedT: 'You kept your building.',
       newBest: 'NEW BEST', notYet: 'NOT YET', notYetT: function (s) { return 'Score above ' + s + ' to claim it.'; },
@@ -59,7 +59,7 @@
       rules: function (R) { return '중간에 그만둬도 그때까지의 점수는 랭킹에 반영됩니다. <b>' + (R.round.MC + R.round.SA) + '문제</b>: 객관식 ' + R.round.MC + '개(+' + R.points.MC + '), 단답형 ' + R.round.SA + '개(+' + R.points.SA + '). <b>3연속 정답부터</b> 정답마다 +' + R.points.STREAK + '. 건너뛰기 ' + R.points.SKIP + '.'; },
       claimRule: function (R) { return '<b>' + R.minCorrect + '문제 이상 맞혀야</b> 클리어입니다. 클리어한 판의 점수가 현재 점령자보다 <b>높으면</b> 건물을 점령합니다.'; },
       quit: '지금 그만둘까요? 지금까지의 점수는 저장되어 랭킹에 반영됩니다. (중도 종료한 판으로는 건물을 점령할 수 없습니다.)', quitYes: '저장하고 그만두기', quitNo: '계속하기', quitNone: '이번 판을 그만둘까요? 아직 푼 문제가 없습니다.', quitNoneYes: '그만두기', quitT: '점수를 저장했습니다.', quitTag: '중도 종료 · 저장됨', quitSub: function (a, n, k) { return n + '문제 중 ' + a + '문제 풀이. 점령하려면 끝까지 풀어 ' + k + '문제 이상 맞혀야 합니다.'; },
-      typeAnswer: '답을 입력하세요 · 대소문자 무관', submit: '제출', next: '다음', finish: '결과 보기', skip: '건너뛰기 −20',
+      typeAnswer: '답을 입력하세요 · 대소문자 무관', treeHint: '라벨을 빈칸으로 끌어다 놓거나, 라벨을 누른 뒤 빈칸을 누르세요. 채운 칸을 누르면 비워집니다.', treeWrong: '빨간 칸 아래에 정답 라벨이 표시됩니다.', submit: '제출', next: '다음', finish: '결과 보기', skip: '건너뛰기 −20',
       correct: '정답', wrong: '오답', skipped: '건너뜀', answer: '정답: ',
       claimed: 'CLAIMED', claimedT: '점령 성공!', defended: '수성 성공', defendedT: '건물을 지켰습니다.',
       newBest: '최고 기록', notYet: '점령 실패', notYetT: function (s) { return s + '점보다 높아야 점령합니다.'; },
@@ -245,8 +245,73 @@
     return String(s == null ? '' : s).toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
       .replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '').trim();
   }
+  /* ---------- tree questions ---------- */
+  function parseTree(str) {
+    var toks = String(str).replace(/\[/g, ' [ ').replace(/\]/g, ' ] ').split(/\s+/).filter(Boolean), i = 0;
+    function node() { i++; var n = { label: toks[i++], kids: [] }; while (toks[i] !== ']') { if (toks[i] === '[') n.kids.push(node()); else n.kids.push(toks[i++]); } i++; return n; }
+    return node();
+  }
+  function treeLabels(str) { var out = []; (function walk(n) { out.push(n.label); n.kids.forEach(function (k) { if (typeof k !== 'string') walk(k); }); })(parseTree(str)); return out; }
+  // lay out: leaves evenly along the bottom row, each labeled node centered over its children
+  function layoutTree(str) {
+    var root = parseTree(str), nodes = [], leaves = [], maxD = 0;
+    (function walk(n, d) {
+      n.d = d; maxD = Math.max(maxD, d); n.k = nodes.length; nodes.push(n);
+      n.kids = n.kids.map(function (k) { if (typeof k === 'string') { var l = { leaf: k, d: d + 1 }; leaves.push(l); return l; } walk(k, d + 1); return k; });
+    })(root, 0);
+    // leaf widths follow word length so long words do not collide; x is the center in px
+    var acc = 0;
+    leaves.forEach(function (l) { l.w = Math.max(42, l.leaf.length * 7 + 12); l.x = acc + l.w / 2; acc += l.w; });
+    var total = acc;
+    (function place(n) { if (n.leaf !== undefined) return n.x; var xs = n.kids.map(place); n.x = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2; return n.x; })(root);
+    return { root: root, nodes: nodes, leaves: leaves, depth: maxD + 1, total: total };
+  }
+  function treeState(R) {
+    var q = R.questions[R.i];
+    if (!R.trees) R.trees = {};
+    if (!R.trees[R.i]) {
+      var labs = treeLabels(q.tree), bank = labs.map(function (l, j) { return { id: j, label: l }; });
+      for (var a = bank.length - 1; a > 0; a--) { var b = Math.floor(Math.random() * (a + 1)); var tmp = bank[a]; bank[a] = bank[b]; bank[b] = tmp; }
+      R.trees[R.i] = { slots: labs.map(function () { return null; }), bank: bank, sel: null };
+    }
+    return R.trees[R.i];
+  }
+  function vTree(q, T, done, userLabels) {
+    var L = layoutTree(q.tree), H = 46;
+    var avail = Math.min(window.innerWidth || 390, 430) - 20;
+    var sc = Math.min(1, avail / L.total), width = Math.max(L.total * sc, 260), off = (width - L.total * sc) / 2;
+    var height = L.depth * H + 30;
+    var X = function (x) { return off + x * sc; }, Y = function (d) { return 20 + d * H; };
+    var leafY = Y(L.depth);
+    var lines = '';
+    L.nodes.forEach(function (n) { n.kids.forEach(function (k) { lines += '<line x1="' + X(n.x) + '" y1="' + (Y(n.d) + 13) + '" x2="' + X(k.x) + '" y2="' + ((k.leaf !== undefined ? leafY : Y(k.d)) - 13) + '"/>'; }); });
+    var correct = treeLabels(q.tree);
+    var slots = L.nodes.map(function (n) {
+      var v = done ? userLabels[n.k] : (T.slots[n.k] != null ? T.bank.filter(function (c) { return c.id === T.slots[n.k]; })[0].label : '');
+      var cls = 'slot' + (v ? ' full' : '') + (done ? (v === correct[n.k] ? ' right' : ' wrong') : '');
+      return '<button class="' + cls + '" data-slot="' + n.k + '" style="left:' + X(n.x) + 'px;top:' + Y(n.d) + 'px"' + (done ? ' disabled' : '') + '>' + esc(v || '') +
+        (done && v !== correct[n.k] ? '<i>' + esc(correct[n.k]) + '</i>' : '') + '</button>';
+    }).join('');
+    var leaves = L.leaves.map(function (l) { return '<span class="leaf" style="left:' + X(l.x) + 'px;top:' + leafY + 'px;font-size:' + Math.round(13 * Math.max(sc, .8)) + 'px">' + esc(l.leaf) + '</span>'; }).join('');
+    var html = '<div class="treewrap"><div class="tree" style="width:' + width + 'px;height:' + (height + 12) + 'px"><svg width="' + width + '" height="' + (height + 12) + '">' + lines + '</svg>' + slots + leaves + '</div></div>';
+    if (!done) {
+      var used = T.slots.filter(function (x) { return x != null; });
+      html += '<div class="chips">' + T.bank.map(function (c) {
+        var u = used.indexOf(c.id) >= 0;
+        return '<button class="chip' + (u ? ' used' : '') + (T.sel === c.id ? ' sel' : '') + '" data-chip="' + c.id + '"' + (u ? ' disabled' : '') + '>' + esc(c.label) + '</button>';
+      }).join('') + '</div>';
+    }
+    return html;
+  }
+  function placeChip(slot, chipId) {
+    var T = treeState(S.round);
+    var prev = T.slots.indexOf(chipId); if (prev >= 0) T.slots[prev] = null;
+    T.slots[slot] = chipId; T.sel = null; render();
+  }
+
   function isRight(q, r) {
     if (r == null || r === '') return null;
+    if (q.type === 'TREE') return JSON.stringify(r) === JSON.stringify(treeLabels(q.tree));
     return q.type === 'MC' ? String(r).toUpperCase() === String(q.answer).toUpperCase() : q.accepted.map(norm).indexOf(norm(r)) >= 0;
   }
   function liveScore() {
@@ -264,7 +329,7 @@
     var R = S.round, L = t(), i = R.i, q = R.questions[i], n = R.questions.length, done = R.responses[i] !== undefined;
     var live = liveScore(), pct = Math.round(((i + (done ? 1 : 0)) / n) * 100);
     var html = '<div class="qh"><button class="rb" data-act="quit" aria-label="quit">' + ic('x', 20) + '</button><div class="qbar"><i style="width:' + pct + '%"></i></div><span class="qn">' + (i + 1) + '/' + n + '</span></div>' +
-      '<div class="qmeta"><span>' + (q.type === 'MC' ? 'MC +' + R.points.MC : 'SA +' + R.points.SA) + '</span><span class="pts">' + live.correct + '/' + R.minCorrect + ' ✓ · ' + live.score + ' ' + L.pts +
+      '<div class="qmeta"><span>' + (q.type === 'MC' ? 'MC +' + R.points.MC : (q.type === 'TREE' ? 'TREE +' : 'SA +') + R.points.SA) + '</span><span class="pts">' + live.correct + '/' + R.minCorrect + ' ✓ · ' + live.score + ' ' + L.pts +
       (live.streak >= 2 ? ' · <span class="streak">' + L.streak(live.streak) + '</span>' : '') + '</span></div>' +
       '<div class="qq">' + esc(q.q) + '</div>';
     var r = R.responses[i], ok = done ? isRight(q, r) : null;
@@ -274,18 +339,22 @@
         if (done) cls = Lt === q.answer ? 'right' : (Lt === r ? 'wrong' : 'dim');
         return '<button class="opt ' + cls + '" data-opt="' + Lt + '"' + (done ? ' disabled style="opacity:' + (cls === 'dim' ? '.4' : '1') + '"' : '') + '><span class="L">' + Lt + '</span><span>' + esc(o) + '</span></button>';
       }).join('') + '</div>';
+    } else if (q.type === 'TREE') {
+      html += vTree(q, done ? null : treeState(R), done, r) + (done ? '' : '<p class="treehint">' + L.treeHint + '</p>');
     } else {
       html += '<form id="saf" class="sa"><input id="sa" autocomplete="off" autocapitalize="none" spellcheck="false" value="' + esc(done ? (r || '') : (R.draft || '')) + '"' + (done ? ' disabled' : '') + ' aria-label="answer"><small>' + L.typeAnswer + '</small></form>';
     }
     if (done) {
       var v = ok === null ? L.skipped : (ok ? L.correct : L.wrong);
       html += '<div class="fb' + (ok ? '' : ' no') + '"><div class="v">' + v + '</div>' +
-        (ok ? '' : '<div class="a">' + L.answer + esc(q.type === 'MC' ? q.answer + '. ' + q.options['ABCD'.indexOf(q.answer)] : q.answer) + '</div>') +
+        (ok || q.type === 'TREE' ? '' : '<div class="a">' + L.answer + esc(q.type === 'MC' ? q.answer + '. ' + q.options['ABCD'.indexOf(q.answer)] : q.answer) + '</div>') +
+        (q.type === 'TREE' && ok === false ? '<div class="a">' + L.treeWrong + '</div>' : '') +
         (q.explanation ? '<div class="x">' + esc(q.explanation) + '</div>' : '') + '</div>' +
         '<div class="qactions"><button class="cta" data-act="next">' + (i + 1 < n ? L.next + ' →' : '✦ ' + L.finish + ' ✦') + '</button></div>';
     } else {
       html += '<div class="qactions"><button class="skip" data-act="skip">' + L.skip + '</button>' +
-        (q.type === 'SA' ? '<button class="cta" data-act="sa">' + L.submit + '</button>' : '') + '</div>';
+        (q.type === 'SA' ? '<button class="cta" data-act="sa">' + L.submit + '</button>' : '') +
+        (q.type === 'TREE' ? '<button class="cta" data-act="tree"' + (treeState(R).slots.indexOf(null) >= 0 ? ' disabled' : '') + '>' + L.submit + '</button>' : '') + '</div>';
     }
     return html;
   }
@@ -419,6 +488,12 @@
       S.building = d.bld; setScreen('building'); return;
     }
     if (d.opt) { answer(d.opt); return; }
+    if (d.chip !== undefined) { var T0 = treeState(S.round), id0 = +d.chip; T0.sel = T0.sel === id0 ? null : id0; render(); return; }
+    if (d.slot !== undefined) {
+      var T1 = treeState(S.round), k = +d.slot;
+      if (T1.sel != null) placeChip(k, T1.sel); else if (T1.slots[k] != null) { T1.slots[k] = null; render(); }
+      return;
+    }
     var act = d.act;
     if (act === 'lang') { S.lang = S.lang === 'en' ? 'ko' : 'en'; sset('lq_lang', S.lang); render(); }
     else if (act === 'logout') logout();
@@ -426,6 +501,7 @@
     else if (act === 'start') startRound(S.building);
     else if (act === 'again') startRound(S.result.building);
     else if (act === 'skip') answer(null);
+    else if (act === 'tree') { var T2 = treeState(S.round); if (T2.slots.indexOf(null) < 0) answer(T2.slots.map(function (id) { return T2.bank.filter(function (c) { return c.id === id; })[0].label; })); }
     else if (act === 'sa') { var v = document.getElementById('sa').value.trim(); if (v) answer(v); else document.getElementById('sa').focus(); }
     else if (act === 'next') { if (S.round.i + 1 < S.round.questions.length) { S.round.i++; render(); window.scrollTo(0, 0); } else finishRound(); }
     else if (act === 'quit') {
@@ -433,6 +509,30 @@
       else confirmBox(t().quitNone, t().quitNoneYes, t().quitNo, function () { S.round = null; setScreen('campus'); });
     }
   });
+  // drag a chip onto a slot (mouse and touch). A tap without movement falls through to the click handler.
+  var drag = null;
+  app.addEventListener('pointerdown', function (e) {
+    var chip = e.target.closest('.chip'); if (!chip || chip.disabled) return;
+    drag = { id: +chip.dataset.chip, x: e.clientX, y: e.clientY, ghost: null, label: chip.textContent };
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    if (!drag.ghost && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    if (!drag.ghost) { drag.ghost = document.createElement('div'); drag.ghost.className = 'chip ghost'; drag.ghost.textContent = drag.label; document.body.appendChild(drag.ghost); }
+    drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+    e.preventDefault();
+  }, { passive: false });
+  window.addEventListener('pointerup', function (e) {
+    if (!drag) return;
+    var d0 = drag; drag = null;
+    if (!d0.ghost) return;
+    d0.ghost.remove();
+    var el = document.elementFromPoint(e.clientX, e.clientY), slot = el && el.closest('.slot');
+    if (slot && !slot.disabled) placeChip(+slot.dataset.slot, d0.id);
+    suppressClick = true; setTimeout(function () { suppressClick = false; }, 0);
+  });
+  var suppressClick = false;
+  app.addEventListener('click', function (e) { if (suppressClick) { e.stopImmediatePropagation(); suppressClick = false; } }, true);
   app.addEventListener('input', function (e) { if (e.target.id === 'sa' && S.round) S.round.draft = e.target.value; });
   app.addEventListener('submit', function (e) {
     e.preventDefault();

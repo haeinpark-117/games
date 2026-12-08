@@ -181,3 +181,21 @@ html[lang=ko] .name.rt{word-break:keep-all}
 .pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.spin,.pop{animation:none}}
+
+/* tree questions */
+.treewrap{margin:16px 0 0;overflow-x:auto;padding:0 6px}
+.tree{position:relative;margin:0 auto}
+.tree svg{position:absolute;left:0;top:0}
+.tree line{stroke:var(--ink);stroke-width:1.6}
+.slot{position:absolute;transform:translate(-50%,-50%);min-width:36px;height:28px;padding:0 5px;border:2px dashed #aaa;border-radius:9px;background:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}
+.slot.full{border:2px solid var(--ink)}
+.slot.right{border:2px solid var(--ink);background:var(--ink);color:#fff;opacity:1}
+.slot.wrong{border:2px solid var(--red);color:var(--red);opacity:1}
+.slot.wrong i{position:absolute;top:100%;margin-top:1px;font-style:normal;font-size:10.5px;font-weight:900;color:var(--ink);background:#fff;padding:0 3px;border-radius:4px}
+.leaf{position:absolute;transform:translate(-50%,-50%);font-weight:700;font-size:13px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 16px 0}
+.chip{min-width:46px;height:36px;padding:0 10px;border:2px solid var(--ink);border-radius:999px;font-weight:900;font-size:14px;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+.chip.sel{background:var(--red);border-color:var(--red);color:#fff}
+.chip.used{opacity:.25}
+.chip.ghost{position:fixed;z-index:80;pointer-events:none;transform:translate(-50%,-60%);display:flex;align-items:center;justify-content:center;background:var(--ink);color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.treehint{margin:12px 24px 0;font-weight:600;font-size:12px;color:#777;line-height:1.5;text-align:center}

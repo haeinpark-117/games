@@ -15,6 +15,7 @@ var CONFIG = {
   SECTIONS: ['00', '01'],
   CHARACTERS: ['bloom', 'kiwi', 'boba', 'zap', 'mango'],
   ROUND: { MC: 14, SA: 6 },       // 20 questions per round
+  TREES_PER_ROUND: 2,             // in buildings that have TREE items, this many of the SA slots become tree questions (Peace Palace: 1)
   POINTS: { MC: 70, SA: 140, STREAK: 10, STREAK_FROM: 3, SKIP: -20 },   // max 2,000
   MIN_CORRECT: 14,                // a round must have at least this many correct answers to count (clear)
   PALACE_UNLOCK_HELD: 4,          // buildings a player must hold at the same time
@@ -263,6 +264,13 @@ function publicState_(st, me) {
 
 /* ---------------- questions & rounds ---------------- */
 
+/** Labels of a bracketed tree in preorder: "[S [NP [Pro She]] [VP ...]]" -> ["S","NP","Pro","VP",...] */
+function treeLabels_(s) {
+  var toks = String(s).replace(/\[/g, ' [ ').replace(/\]/g, ' ] ').split(/\s+/).filter(String), out = [];
+  for (var i = 0; i < toks.length; i++) if (toks[i] === '[') out.push(toks[i + 1]);
+  return out;
+}
+
 function loadQuestions_() {
   var rows = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Questions').getDataRange().getValues();
   var h = rows[0].map(function (x) { return String(x).trim(); });
@@ -279,6 +287,7 @@ function loadQuestions_() {
     var type = String(r[c.type]).trim().toUpperCase();
     var q = { id: id, prefix: id.split('-')[0], type: type, q: String(r[c.q]), answer: String(r[c.ans]).trim(), explanation: String(r[c.ex] || '') };
     if (type === 'MC') q.options = [r[c.a], r[c.b], r[c.c], r[c.d]].map(String);
+    else if (type === 'TREE') q.labels = treeLabels_(q.answer);
     else q.accepted = String(r[c.acc] || q.answer).split('|').map(function (s) { return s.trim(); }).filter(String);
     out.push(q);
   });
@@ -300,8 +309,9 @@ function start_(req) {
   }
   var pool = loadQuestions_().filter(function (q) { return b.prefix === '*' || q.prefix === b.prefix; });
   var mc = shuffle_(pool.filter(function (q) { return q.type === 'MC'; })).slice(0, CONFIG.ROUND.MC);
-  var sa = shuffle_(pool.filter(function (q) { return q.type === 'SA'; })).slice(0, CONFIG.ROUND.SA);
-  var qs = shuffle_(mc.concat(sa));
+  var trees = shuffle_(pool.filter(function (q) { return q.type === 'TREE'; })).slice(0, b.id === 'peace' ? 1 : CONFIG.TREES_PER_ROUND);
+  var sa = shuffle_(pool.filter(function (q) { return q.type === 'SA'; })).slice(0, CONFIG.ROUND.SA - trees.length);
+  var qs = shuffle_(mc.concat(sa, trees));
   var roundId = Utilities.getUuid();
   CacheService.getScriptCache().put('round_' + roundId,
     JSON.stringify({ u: me.username, b: b.id, ids: qs.map(function (q) { return q.id; }) }), CONFIG.ROUND_TTL_SEC);
@@ -312,7 +322,7 @@ function start_(req) {
     minCorrect: CONFIG.MIN_CORRECT,
     questions: qs.map(function (q) {
       var o = { id: q.id, type: q.type, q: q.q, answer: q.answer, explanation: q.explanation };
-      if (q.type === 'MC') o.options = q.options; else o.accepted = q.accepted;
+      if (q.type === 'MC') o.options = q.options; else if (q.type === 'TREE') o.tree = q.answer; else o.accepted = q.accepted;
       return o;
     })
   };
@@ -332,7 +342,9 @@ function grade_(qs, responses, partial) {
     var r = responses[i];
     if (r === undefined && partial) { detail.push('none'); return; }
     if (r === null || r === undefined || r === '') { score += P.SKIP; streak = 0; detail.push('skip'); return; }
-    var ok = q.type === 'MC'
+    var ok = q.type === 'TREE'
+      ? JSON.stringify((Array.isArray(r) ? r : []).map(String)) === JSON.stringify(q.labels)
+      : q.type === 'MC'
       ? String(r).trim().toUpperCase() === q.answer.toUpperCase()
       : q.accepted.map(norm_).indexOf(norm_(r)) >= 0;
     if (ok) {
