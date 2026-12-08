@@ -1,0 +1,8 @@
+# answer keys must never be committed
+**/test/questions.json
+**/test/shots/
+**/test/*.png
+**/test/*.log
+*.xlsx
+node_modules/
+.DS_Store
