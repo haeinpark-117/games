@@ -209,8 +209,8 @@
   function vAuthWide(form, langSeg) {
     var X = SHOW[S.lang], ko = S.lang === 'ko';
     var cells = ORDER.map(function (id, i) {
-      return '<div class="wc lc">' + miniFlag(i) + '<img src="img/' + id + '.webp" alt=""><div class="wt"><div class="n">' + bname(id) + '</div><div class="tp">' + B[id].topic + '</div></div></div>';
-    }).join('') + '<div class="wc lc pal locked"><img src="img/peace.webp" alt=""><div class="wt"><div class="n">' + bname('peace') + ' ' + ic('lock', 15) + '</div><div class="tp">' + X.lock + '</div></div></div>';
+      return '<div class="wc lc">' + miniFlag(i) + '<img src="img/' + id + '.webp?v=2" alt=""><div class="wt"><div class="n">' + bname(id) + '</div><div class="tp">' + B[id].topic + '</div></div></div>';
+    }).join('') + '<div class="wc lc pal locked"><img src="img/peace.webp?v=2" alt=""><div class="wt"><div class="n">' + bname('peace') + ' ' + ic('lock', 15) + '</div><div class="tp">' + X.lock + '</div></div></div>';
     var steps = X.steps.map(function (st, i) { return '<li><span>' + (i + 1) + '</span><div><b>' + st[0] + '</b><small>' + st[1] + '</small></div></li>'; }).join('');
     return '<header class="wtop"><div class="wlogo">LINGQUEST CAMPUS<small>' + X.kick + '</small></div><div class="sp"></div>' + langSeg + '</header>' +
       '<div class="wbody"><section class="wpanel wland"><div class="whead"><h1>' + X.h + '</h1><p>' + X.p + '</p></div>' +
@@ -233,15 +233,15 @@
   function vShowcase() {
     var X = SHOW[S.lang];
     var cards = ORDER.map(function (id, i) {
-      return '<div class="sc-b">' + miniFlag(i) + '<img src="img/' + id + '.webp" alt=""><b>' + bname(id) + '</b><small>' + B[id].topic + '</small></div>';
+      return '<div class="sc-b">' + miniFlag(i) + '<img src="img/' + id + '.webp?v=2" alt=""><b>' + bname(id) + '</b><small>' + B[id].topic + '</small></div>';
     }).join('');
     var steps = X.steps.map(function (st, i) { return '<li><span>' + (i + 1) + '</span><div><b>' + st[0] + '</b><small>' + st[1] + '</small></div></li>'; }).join('');
     return '<div class="sc-in"><div class="sc-k">' + X.kick + '</div><h1>' + X.h + '</h1><p>' + X.p + '</p>' +
-      '<div class="sc-map"><div class="sc-peace"><img src="img/peace.webp" alt=""><div><b>' + bname('peace') + '</b><small>' + ic('lock', 13) + ' ' + X.lock + '</small></div></div>' +
+      '<div class="sc-map"><div class="sc-peace"><img src="img/peace.webp?v=2" alt=""><div><b>' + bname('peace') + '</b><small>' + ic('lock', 13) + ' ' + X.lock + '</small></div></div>' +
       '<div class="sc-grid">' + cards + '</div></div><ol class="sc-steps">' + steps + '</ol></div>';
   }
   function authStrip() {
-    var one = ORDER.concat('peace').map(function (id, i) { return '<span>' + (id === 'peace' ? '' : miniFlag(i)) + '<img src="img/' + id + '.webp" alt=""></span>'; }).join('');
+    var one = ORDER.concat('peace').map(function (id, i) { return '<span>' + (id === 'peace' ? '' : miniFlag(i)) + '<img src="img/' + id + '.webp?v=2" alt=""></span>'; }).join('');
     return '<div class="strip"><div class="trk">' + one + one + '</div></div><div class="strip-cap">' + SHOW[S.lang].strip + '</div>';
   }
 
@@ -269,7 +269,7 @@
     var who = !b.holder ? '<i>' + L.unclaimed + '</i>' : (mine ? char(S.state.me.char, 14, true) + '<i>' + L.youHold + '</i>' : char(b.holder.char, 14, false) + '<i>@' + esc(b.holder.username) + '</i>');
     var num = mine ? b.holder.score : (b.holder ? b.holder.score : '—');
     var lab = mine ? L.yourBest : (b.holder ? L.toBeat : (b.myBest != null ? L.yourBest + ' ' + b.myBest : L.open));
-    return '<button class="it' + (mine ? ' mine' : '') + '" data-bld="' + id + '"><img src="img/' + id + '.webp" alt=""><div class="t"><b>' + bname(id) + ((S.state.cleared || []).indexOf(id) > -1 ? ' <small class="ck">✓</small>' : '') + '</b><em>' + B[id].topic + '</em><span>' + who + '</span></div>' +
+    return '<button class="it' + (mine ? ' mine' : '') + '" data-bld="' + id + '"><img src="img/' + id + '.webp?v=2" alt=""><div class="t"><b>' + bname(id) + ((S.state.cleared || []).indexOf(id) > -1 ? ' <small class="ck">✓</small>' : '') + '</b><em>' + B[id].topic + '</em><span>' + who + '</span></div>' +
       '<div class="s"><b>' + num + '</b><small>' + lab + '</small></div></button>';
   }
   function vCampus() {
@@ -278,7 +278,7 @@
     if (st.palaceUnlocked) {
       palace = campusItem('peace').replace('class="it', 'class="it final open');
     } else {
-      palace = '<button class="it final" data-bld="peace" data-locked="1"><img src="img/peace.webp" alt=""><div class="t"><b>' + bname('peace') + '</b><em>' + B.peace.topic + '</em><span><i>' +
+      palace = '<button class="it final" data-bld="peace" data-locked="1"><img src="img/peace.webp?v=2" alt=""><div class="t"><b>' + bname('peace') + '</b><em>' + B.peace.topic + '</em><span><i>' +
         (p.holder ? '@' + esc(p.holder.username) + ' · ' + p.holder.score : L.palaceLocked(st.palaceNeed)) + '</i></span></div><div class="s"><b>' + ic('lock', 22) + '</b><small>' + L.holdK(st.palaceNeed) + '</small></div></button>';
     }
     return hdr('<button class="rb" data-go="home" aria-label="' + L.back + '">' + ic('back') + '</button>', 'Campus', (S.lang === 'en' ? 'Section ' : '') + esc(st.me.section) + (S.lang === 'ko' ? '분반' : ''),
@@ -303,12 +303,12 @@
       var who = locked ? L.holdK(need) : !b.holder ? (ko ? '빈 건물 · 첫 점령!' : 'Unclaimed · be first') : mine ? '⚑ ' + L.youHold : '⚑ @' + esc(b.holder.username);
       var sc = locked ? Math.min(cleared.length, need) + '/' + need : b.holder ? b.holder.score : '—';
       var cls = 'wc' + (isPal ? ' pal' : '') + (locked ? ' locked' : '') + (mine ? ' mine' : '') + (!b.holder && !locked ? ' empty' : '') + (sel === id ? ' sel' : '');
-      return '<button class="' + cls + '" data-bld="' + id + '"' + (locked ? ' data-locked="1"' : '') + '><img src="img/' + id + '.webp" alt=""><div class="wt"><div class="n">' + bname(id) +
+      return '<button class="' + cls + '" data-bld="' + id + '"' + (locked ? ' data-locked="1"' : '') + '><img src="img/' + id + '.webp?v=2" alt=""><div class="wt"><div class="n">' + bname(id) +
         (cleared.indexOf(id) > -1 ? ' <small class="ck">✓</small>' : '') + (locked ? ' ' + ic('lock', 15) : '') + '</div><div class="tp">' + B[id].topic + '</div>' + (isPal ? bar() : '') +
         '<div class="h"><span class="who">' + who + '</span><span class="sc">' + sc + '</span></div></div></button>';
     }
     var b = bOf(sel), mine = b.holder && b.holder.username === me;
-    var side = '<div class="wcard wsel"><h3>' + (ko ? '선택한 건물' : 'Selected') + '</h3><img src="img/' + sel + '.webp" alt="">' +
+    var side = '<div class="wcard wsel"><h3>' + (ko ? '선택한 건물' : 'Selected') + '</h3><img src="img/' + sel + '.webp?v=2" alt="">' +
       '<div class="nm">' + bname(sel) + '</div><div class="tp">' + B[sel].topic + '</div>' +
       '<div class="kv"><span>' + L.holder + '</span><span>' + (b.holder ? (mine ? L.you : '@' + esc(b.holder.username)) : '—') + '</span></div>' +
       '<div class="kv"><span>' + (mine ? L.yourBest : L.toBeat) + '</span><b' + (mine ? ' style="color:' + RED + '"' : '') + '>' + (b.holder ? b.holder.score : '—') + '</b></div>' +
@@ -362,7 +362,7 @@
     var tiles = ORDER.concat('peace').map(function (id) {
       var b = bOf(id), mine = b.holder && b.holder.username === me.username, done = cleared.indexOf(id) > -1, locked = id === 'peace' && !st.palaceUnlocked;
       var stt = mine ? '⚑ ' + L.youHold : done ? '✓ ' + (ko ? '클리어' : 'Cleared') : locked ? (ko ? '잠김' : 'Locked') : (ko ? '도전 전' : 'Not yet');
-      return '<button class="wtile' + (mine ? ' mine' : '') + (done ? ' done' : '') + (locked ? ' locked' : '') + '" data-bld="' + id + '"' + (locked ? ' data-locked="1"' : '') + '><img src="img/' + id + '.webp" alt="">' +
+      return '<button class="wtile' + (mine ? ' mine' : '') + (done ? ' done' : '') + (locked ? ' locked' : '') + '" data-bld="' + id + '"' + (locked ? ' data-locked="1"' : '') + '><img src="img/' + id + '.webp?v=2" alt="">' +
         '<div class="wtx"><b>' + bname(id) + '</b><span class="tp">' + B[id].topic + '</span><div class="wrw"><span class="st">' + stt + '</span><span class="bs"><small>' + L.best + '</small> <b>' + (b.myBest != null ? b.myBest : '—') + '</b></span></div></div></button>';
     }).join('');
     var mid = '<section class="wpanel wmine"><div class="whead"><h1>' + (ko ? '나의 캠퍼스' : 'My campus') + '</h1><p>' + (ko ? '건물마다 내 최고 점수와 클리어 여부입니다. 건물을 누르면 캠퍼스에서 바로 선택됩니다.' : 'Your best score and clear status for each building. Tap one to pick it on the campus.') + '</p></div><div class="wtiles">' + tiles + '</div></section>';
@@ -373,29 +373,57 @@
     var rows = st.ranking.filter(function (r) { return f === 'all' || r.section === f; });
     var prev = null, rk = 0;
     rows = rows.map(function (r, i) { if (!prev || r.held !== prev.held || r.total !== prev.total) rk = i + 1; prev = r; return Object.assign({}, r, { rank: rk }); });
-    var segs = [['all', L.all]].concat(SECTIONS.map(function (s) { return [s, ko ? s + '분반' : 'Section ' + s]; }))
+    var own = {};
+    ORDER.concat('peace').forEach(function (id) { var bb = bOf(id); if (bb.holder) (own[bb.holder.username] = own[bb.holder.username] || []).push(id); });
+    var maxT = rows.reduce(function (m, r) { return Math.max(m, r.total); }, 0) || 1;
+    var secName = function (x) { return ko ? esc(x) + '분반' : 'Section ' + esc(x); };
+    var segs = [['all', L.all]].concat(SECTIONS.map(function (x) { return [x, secName(x)]; }))
       .map(function (x) { return '<button data-rf="' + x[0] + '" class="' + (f === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
-    var podium = rows.slice(0, 3).map(function (r, i) {
+    var crown = '<svg class="crown" width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 24 L6 6 L14 15 L20 2 L26 15 L34 6 L37 24 Z" fill="#FFC83D" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="2.5" r="2.5" fill="' + RED + '" stroke="' + INK + '" stroke-width="1.6"/></svg>';
+    function thumbs(u, n) {
+      var ids = own[u] || [];
+      if (!ids.length) return '<span class="nob">' + (ko ? '아직 없음' : 'none yet') + '</span>';
+      return ids.slice(0, n).map(function (id) { return '<img src="img/' + id + '.webp?v=2" alt="' + bname(id) + '" title="' + bname(id) + '">'; }).join('') + (ids.length > n ? '<i>+' + (ids.length - n) + '</i>' : '');
+    }
+    var top3 = rows.slice(0, 3);
+    var podium = [1, 0, 2].map(function (k) {
+      var r = top3[k];
+      if (!r) return '<div class="pd p' + (k + 1) + ' emp"><div class="who"><span class="q">?</span></div><div class="blk"><span class="no">' + (k + 1) + '</span></div></div>';
       var m = r.username === me;
-      return '<div class="wpod p' + (i + 1) + (m ? ' me' : '') + '"><span class="no">' + r.rank + '</span>' + char(r.char, 54, m) + '<b>@' + esc(r.username) + '</b><small>' + (ko ? esc(r.section) + '분반' : 'Section ' + esc(r.section)) + '</small><div class="hv"><b>' + r.held + '</b><small>' + (ko ? '곳 점령' : ' held') + ' · ' + r.total + ' ' + L.pts + '</small></div></div>';
+      return '<div class="pd p' + (k + 1) + (m ? ' me' : '') + '"><div class="who">' + (k === 0 ? crown : '') + '<span class="ch">' + char(r.char, k === 0 ? 74 : 60, m) + '</span><b>@' + esc(r.username) + '</b><small>' + secName(r.section) + '</small></div>' +
+        '<div class="blk"><span class="no">' + r.rank + '</span><div class="hv">' + (ko ? r.held + '곳 점령' : r.held + ' held') + ' · ' + r.total + ' ' + L.pts + '</div><div class="th">' + thumbs(r.username, 4) + '</div></div></div>';
     }).join('');
-    var table = rows.length ? '<div class="wtable"><div class="th"><span>#</span><span>' + (ko ? '학생' : 'Student') + '</span><span>' + (ko ? '분반' : 'Section') + '</span><span>' + (ko ? '점령' : 'Held') + '</span><span>' + (ko ? '총점' : 'Total') + '</span></div>' +
-      rows.map(function (r) { var m = r.username === me; return '<div class="tr' + (m ? ' me' : '') + '"><span class="n">' + r.rank + '</span><span class="u">' + char(r.char, 26, m) + '<b>@' + esc(r.username) + (m ? ' · ' + L.you : '') + '</b></span><span>' + esc(r.section) + '</span><span class="h">' + r.held + '</span><span>' + r.total + '</span></div>'; }).join('') + '</div>'
-      : '<p class="empty">' + L.none + '</p>';
-    var rr = myRankRow(), myIdx = rows.filter(function (r) { return r.username === me; })[0];
-    var side = '<div class="wcard"><h3>' + (ko ? '내 순위' : 'My standing') + '</h3><div class="wmyrk">' + char(st.me.char, 44, true) + '<div><b>@' + esc(me) + '</b><small>' + (ko ? esc(st.me.section) + '분반' : 'Section ' + esc(st.me.section)) + '</small></div></div>' +
-      '<div class="kv"><span>' + (f === 'all' ? L.all : (ko ? f + '분반' : 'Section ' + f)) + '</span><b style="color:' + RED + '">' + (myIdx ? '#' + myIdx.rank : '—') + '</b></div>' +
-      '<div class="kv"><span>' + (ko ? '점령' : 'Held') + '</span><b>' + st.held + '</b></div><div class="kv"><span>' + (ko ? '총점' : 'Total') + '</span><b>' + (rr ? rr.total : 0) + '</b></div>' +
-      '<p class="wrule">' + L.rankSub + '</p><button class="cta" data-go="campus">✦ ' + L.claimCta + ' ✦</button></div>';
-    return wTop() + '<div class="wbody"><section class="wpanel wrank"><div class="whead wrow"><div><h1>' + L.ranking + '</h1><p>' + L.rankSub + '</p></div><button class="rb" data-act="refresh" aria-label="refresh">↻</button></div>' +
-      '<div class="seg rkseg">' + segs + '</div>' + (podium ? '<div class="wpods">' + podium + '</div>' : '') + table + '</section><aside class="wside">' + side + '</aside></div>';
+    var medal = ['🥇', '🥈', '🥉'];
+    var list = rows.length ? rows.map(function (r, i) {
+      var m = r.username === me;
+      return '<div class="rr' + (m ? ' me' : '') + (r.rank <= 3 ? ' top' : '') + '" style="animation-delay:' + Math.min(i, 12) * 40 + 'ms"><span class="n">' + (r.rank <= 3 ? '<em>' + medal[r.rank - 1] + '</em>' : r.rank) + '</span>' +
+        '<span class="u">' + char(r.char, 32, m) + '<span><b>@' + esc(r.username) + (m ? ' <i class="you">' + L.you + '</i>' : '') + '</b><small>' + secName(r.section) + '</small></span></span>' +
+        '<span class="bl">' + thumbs(r.username, 5) + '</span>' +
+        '<span class="sc"><span class="bar"><i style="width:' + Math.round(r.total / maxT * 100) + '%"></i></span><b>' + r.total + '</b></span>' +
+        '<span class="h"><b>' + r.held + '</b><small>' + (ko ? '점령' : 'held') + '</small></span></div>';
+    }).join('') : '<p class="empty">' + L.none + '</p>';
+    var idx = -1; rows.forEach(function (r, i) { if (r.username === me) idx = i; });
+    var mine = idx >= 0 ? rows[idx] : null, above = idx > 0 ? rows[idx - 1] : null, gap;
+    if (!mine) gap = ko ? '이 분반 랭킹에는 없습니다.' : 'Not in this list.';
+    else if (!above || mine.rank === 1) gap = ko ? '지금 1위입니다. 자리를 지키세요!' : 'You are #1. Hold the line!';
+    else if (above.held > mine.held) gap = ko ? '@' + esc(above.username) + '까지 건물 ' + (above.held - mine.held) + '곳 더' : (above.held - mine.held) + ' more building(s) to pass @' + esc(above.username);
+    else gap = ko ? '@' + esc(above.username) + '까지 ' + (above.total - mine.total + 1) + '점' : (above.total - mine.total + 1) + ' pts to pass @' + esc(above.username);
+    var side = '<div class="wcard wme2"><h3>' + (ko ? '내 순위' : 'My standing') + '</h3><div class="big"><span class="rkno">' + (mine ? '#' + mine.rank : '—') + '</span>' + char(st.me.char, 52, true) + '</div>' +
+      '<div class="gap">' + gap + '</div><div class="kv"><span>' + (ko ? '점령' : 'Held') + '</span><b>' + st.held + '</b></div><div class="kv"><span>' + (ko ? '총점' : 'Total') + '</span><b>' + (mine ? mine.total : 0) + '</b></div>' +
+      '<button class="cta" data-go="campus">✦ ' + L.claimCta + ' ✦</button></div>';
+    side += '<div class="wcard"><h3>' + (ko ? '건물 주인' : 'Building owners') + '</h3><div class="owners">' + ORDER.concat('peace').map(function (id) {
+      var bb = bOf(id), h = bb.holder, m = h && h.username === me;
+      return '<div class="ow' + (m ? ' me' : '') + '"><img src="img/' + id + '.webp?v=2" alt=""><span class="bn">' + bname(id) + '</span>' + (h ? char(h.char, 20, m) + '<span class="hn">@' + esc(h.username) + '</span><b>' + h.score + '</b>' : '<span class="hn dim">' + (ko ? '빈 건물' : 'unclaimed') + '</span><b class="dim">—</b>') + '</div>';
+    }).join('') + '</div></div>';
+    return wTop() + '<div class="wbody"><section class="wpanel wrank2"><div class="whead wrow"><div><h1>' + L.ranking + '</h1><p>' + L.rankSub + '</p></div><div class="rtools"><div class="seg rkseg">' + segs + '</div><button class="rb" data-act="refresh" aria-label="refresh">↻</button></div></div>' +
+      '<div class="podium">' + podium + '</div><div class="rlist"><div class="rh"><span>#</span><span>' + (ko ? '학생' : 'Student') + '</span><span>' + (ko ? '점령한 건물' : 'Buildings') + '</span><span>' + (ko ? '총점' : 'Total') + '</span><span>' + (ko ? '점령' : 'Held') + '</span></div>' + list + '</div></section><aside class="wside">' + side + '</aside></div>';
   }
   function vQuestWide() {
     var R = S.round, L = t(), ko = S.lang === 'ko', live = liveScore(), id = R.building;
     var dots = R.questions.map(function (q, k) {
       var r = R.responses[k], c = r === undefined ? (k === R.i ? 'cur' : '') : (isRight(q, r) === null ? 'none' : isRight(q, r) ? 'ok' : 'wrong');
       return '<i class="' + c + '" title="' + (k + 1) + '">' + (k + 1) + '</i>'; }).join('');
-    var side = '<div class="wcard wsel"><img src="img/' + id + '.webp" alt=""><div class="nm">' + bname(id) + '</div><div class="tp">' + B[id].topic + '</div>' +
+    var side = '<div class="wcard wsel"><img src="img/' + id + '.webp?v=2" alt=""><div class="nm">' + bname(id) + '</div><div class="tp">' + B[id].topic + '</div>' +
       '<div class="kv"><span>' + L.score + '</span><b>' + live.score + '</b></div>' +
       '<div class="kv"><span>' + L.correctN + '</span><b>' + live.correct + ' <small class="of">/ ' + R.minCorrect + (ko ? ' 필요' : ' needed') + '</small></b></div>' +
       '<div class="kv"><span>' + (ko ? '연속 정답' : 'Streak') + '</span><b' + (live.streak >= 2 ? ' style="color:' + RED + '"' : '') + '>' + live.streak + '</b></div></div>' +
@@ -411,7 +439,7 @@
   function vBuilding() {
     var id = S.building, b = bOf(id), L = t(), me = S.state.me.username, mine = b.holder && b.holder.username === me;
     return hdr('<button class="rb" data-go="campus" aria-label="' + L.back + '">' + ic('back') + '</button>', bname(id), B[id].topic, blank()) +
-      '<div class="bhero"><img src="img/' + id + '.webp" alt="" class="pop"></div>' +
+      '<div class="bhero"><img src="img/' + id + '.webp?v=2" alt="" class="pop"></div>' +
       '<div class="facts"><div><b' + (mine ? ' style="color:' + RED + '"' : '') + '>' + (b.holder ? b.holder.score : '—') + '</b><small>' + L.holder + ' · ' + (b.holder ? (mine ? L.you : '@' + esc(b.holder.username)) : '—') + '</small></div>' +
       '<div><b>' + (b.myBest != null ? b.myBest : '—') + '</b><small>' + L.best + '</small></div></div>' +
       '<p class="rules">' + L.claimRule(S.state.rules) + '<br>' + L.rules(S.state.rules) + '</p>' +
@@ -588,7 +616,7 @@
     else { tag = '<span class="tag k">' + (r.newBest ? L.newBest : L.notYet) + '</span>'; title = r.toBeat != null ? L.notYetT(r.toBeat) : L.firstT; }
     var mine = r.claimed || r.defended;
     var hero = '<svg width="300" height="230" viewBox="-160 -120 320 240" style="overflow:visible">' + sparkle(-118, -66, 1.5) + sparkle(-92, -28, .8) + sparkle(120, 30, 1.6) + sparkle(96, 70, .8) +
-      '<image href="img/' + r.building + '.webp" x="-110" y="-40" width="220" height="128"/>' +
+      '<image href="img/' + r.building + '.webp?v=2" x="-110" y="-40" width="220" height="128"/>' +
       (mine ? '<g transform="translate(0 -32) scale(1.2)" class="pop">' + '<path d="M0 0 V-66" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/><path d="M2 -66 H44 L35 -55 L44 -44 H2 Z" fill="' + RED + '" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/></g>' : '') +
       '<g transform="translate(108 84) scale(.62)">' + body(st.me.char, RED, 3.6) + face(true) + '</g></svg>';
     var dots = '<div class="dots">' + r.detail.map(function (d) { return '<i class="' + d + '"></i>'; }).join('') + '</div>';
