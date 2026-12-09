@@ -197,9 +197,9 @@
     en: { kick: 'Intro to English Linguistics · Final Review', h: 'Claim the<br>campus.', p: 'Every building is a topic. Beat the best score and the building is yours. Hold 4 at once to open the Grand Peace Palace.',
       steps: [['Pick a building', 'Each one is a chapter: syntax, morphology, acquisition…'], ['Clear the round', '20 questions. Get 14 or more right.'], ['Take it', 'Score higher than the holder and plant your flag.']],
       lock: 'Hold 4 to unlock', strip: 'Beat the best score. Take the building.' },
-    ko: { kick: '영어학개론 · 기말 복습', h: '캠퍼스<br>땅따먹기', p: '건물마다 시험 범위의 한 주제가 걸려 있습니다. 최고 점수를 넘으면 그 건물은 내 것. 4개를 동시에 점령하면 평화의전당이 열립니다.',
-      steps: [['건물 고르기', '건물마다 한 단원: 통사론, 형태론, 언어습득…'], ['라운드 클리어', '20문제 중 14문제 이상 정답'], ['점령', '현재 점령자보다 높은 점수면 깃발을 꽂습니다.']],
-      lock: '4개 점령 시 개방', strip: '최고 점수를 넘고, 건물을 차지하세요.' }
+    ko: { kick: '영어학개론 · 기말 복습', h: '캠퍼스<br>땅따먹기', p: '건물 하나가 기말 범위 한 단원입니다. 최고 점수를 깨면 그 건물을 차지하고, 네 곳을 한꺼번에 차지하면 평화의전당이 열립니다.',
+      steps: [['건물 고르기', '건물마다 한 단원: 통사론, 형태론, 언어습득…'], ['라운드 클리어', '20문제 중 14문제 이상 정답'], ['점령', '지금 주인보다 점수가 높으면 깃발을 꽂습니다.']],
+      lock: '4개 점령 시 개방', strip: '최고 점수를 깨고 건물을 차지하세요.' }
   };
   function miniFlag(i) {
     return '<svg class="fl" style="animation-delay:' + (i * 1.1) + 's" width="26" height="34" viewBox="-4 -32 48 82" aria-hidden="true">' + flagSvg('currentColor') + '</svg>';
