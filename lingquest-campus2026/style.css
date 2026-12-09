@@ -332,7 +332,8 @@ body.wide{padding:22px 28px}
 .wtile .wtx{background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:9px 12px 10px}
 .wtile .wtx>b{display:block;font-weight:900;font-size:16px;letter-spacing:-.3px}
 .wtile .tp{display:block;font-weight:700;font-size:12px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wtile .wrw{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-top:6px}
+.wtile .wrw{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:6px;row-gap:2px;margin-top:6px}
+.wtile .bs{margin-left:auto}
 .wtile .st{font-weight:800;font-size:12.5px;color:var(--muted);white-space:nowrap}
 .wtile .bs{white-space:nowrap}.wtile .bs small{font-weight:800;font-size:10.5px;color:#888}.wtile .bs b{font-weight:900;font-size:16px}
 .wtile.done .st{color:var(--ink)}
@@ -557,3 +558,16 @@ body.wide{padding:22px 28px}
 .wquest .chips{zoom:1.15}
 .wquest .tstatus{max-width:900px}
 .wpanel>*{flex-shrink:0}
+/* ---------- wide: login ---------- */
+.wtop .seg.lang{margin:0;width:220px;background:#fff}
+.wland .whead h1{font-size:clamp(34px,3.4vw,52px);line-height:1.08;letter-spacing:-2px}
+.wland .whead p{max-width:640px;font-size:15px;line-height:1.55;margin-top:10px}
+.wland .wgrid{margin-top:20px;min-height:260px}
+.wc.lc{cursor:default;position:relative}.wc.lc:hover{transform:none}
+.wc.lc .fl{position:absolute;right:16px;top:10px;color:#fff;animation:claim 8.8s infinite}
+.wland .sc-steps{margin-top:16px}
+.wauth{width:clamp(340px,28vw,420px);flex-shrink:0;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+.wauth .wcard{flex:1;display:flex;flex-direction:column;justify-content:center;padding:26px 8px 22px}
+.wauth .cta{width:calc(100% - 48px)}
+.wauth .cta{margin:20px 24px 0;width:calc(100% - 48px)}
+@media (max-width:1279px){.wland .wgrid{grid-template-rows:repeat(2,auto);flex:none}.wc.lc img{flex:none;height:clamp(64px,10vh,110px)}.wc.lc .n{font-size:14px}.wland .whead h1{font-size:34px}}

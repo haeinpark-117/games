@@ -192,10 +192,8 @@
       return '<button class="pk' + (a.char === k ? ' on' : '') + '" data-char="' + k + '" aria-label="' + k + '">' + char(k, 42, a.char === k) + '</button>';
     }).join('');
     var sec = SECTIONS.map(function (s) { return '<button type="button" data-sec="' + s + '" class="' + (a.section === s ? 'on' : '') + '">' + s + '</button>'; }).join('');
-    return hdr(blank(), 'LingQuest Campus', L.sub, blank()) +
-      '<div class="seg lang"><button data-lang="en" class="' + (S.lang === 'en' ? 'on' : '') + '">English</button><button data-lang="ko" class="' + (S.lang === 'ko' ? 'on' : '') + '">한국어</button></div>' +
-      authStrip() +
-      '<form id="authf" autocomplete="on">' +
+    var langSeg = '<div class="seg lang"><button data-lang="en" class="' + (S.lang === 'en' ? 'on' : '') + '">English</button><button data-lang="ko" class="' + (S.lang === 'ko' ? 'on' : '') + '">한국어</button></div>';
+    var form = '<form id="authf" autocomplete="on">' +
       '<div class="ttl center" style="padding-top:18px">' + (signup ? L.create : L.welcome) + '</div>' +
       (signup ? '<div class="picks">' + picks + '</div>' : '') +
       '<div class="fld"><label for="u">' + L.username + '</label><input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="16" required>' + (signup ? '<small>' + L.usernameHint + '</small>' : '') + '</div>' +
@@ -205,15 +203,28 @@
       '<button class="cta" type="submit">✦ ' + (signup ? L.start : L.login) + ' ✦</button>' +
       '</form>' +
       '<button class="link" data-mode="' + (signup ? 'login' : 'signup') + '">' + (signup ? L.haveAcc + ' <b>' + L.login + '</b>' : L.noAcc + ' <b>' + L.signup + '</b>') + '</button>';
+    if (isWide()) return vAuthWide(form, langSeg);
+    return hdr(blank(), 'LingQuest Campus', L.sub, blank()) + langSeg + authStrip() + form;
+  }
+  function vAuthWide(form, langSeg) {
+    var X = SHOW[S.lang], ko = S.lang === 'ko';
+    var cells = ORDER.map(function (id, i) {
+      return '<div class="wc lc">' + miniFlag(i) + '<img src="img/' + id + '.webp" alt=""><div class="wt"><div class="n">' + bname(id) + '</div><div class="tp">' + B[id].topic + '</div></div></div>';
+    }).join('') + '<div class="wc lc pal locked"><img src="img/peace.webp" alt=""><div class="wt"><div class="n">' + bname('peace') + ' ' + ic('lock', 15) + '</div><div class="tp">' + X.lock + '</div></div></div>';
+    var steps = X.steps.map(function (st, i) { return '<li><span>' + (i + 1) + '</span><div><b>' + st[0] + '</b><small>' + st[1] + '</small></div></li>'; }).join('');
+    return '<header class="wtop"><div class="wlogo">LINGQUEST CAMPUS<small>' + X.kick + '</small></div><div class="sp"></div>' + langSeg + '</header>' +
+      '<div class="wbody"><section class="wpanel wland"><div class="whead"><h1>' + X.h + '</h1><p>' + X.p + '</p></div>' +
+      '<div class="wgrid">' + cells + '</div><ol class="sc-steps">' + steps + '</ol></section>' +
+      '<aside class="wauth"><div class="wcard">' + form + '</div></aside></div>';
   }
 
   /* ---------- landing showcase (desktop) + strip (phone) ---------- */
   var SHOW = {
     en: { kick: 'Intro to English Linguistics · Final Review', h: 'Conquer the final<br>on a campus tour!', p: 'Every building on campus holds a mission tied to the exam. Complete the missions one by one, clear 4 buildings, and take on the Grand Peace Palace!',
-      steps: [['Pick a building', 'Each one is a chapter: syntax, morphology, acquisition…'], ['Clear the round', '20 questions. Get 14 or more right.'], ['Take it', 'Score higher than the holder and plant your flag.']],
+      steps: [['Pick a building', 'Each one is a chapter: syntax, morphology, acquisition, and more.'], ['Clear the round', '20 questions. Get 14 or more right.'], ['Take it', 'Score higher than the holder and plant your flag.']],
       lock: 'Clear any 4 to unlock', strip: 'Beat the best score. Take the building.' },
     ko: { kick: '영어학개론 · 기말 복습', h: '캠퍼스 투어로<br>기말고사 정복하기!', p: '캠퍼스 곳곳의 건물마다 시험 범위와 관련된 미션이 기다리고 있습니다. 미션을 하나씩 완료해 4개 건물을 클리어하고, 평화의전당까지 도전해 보세요!',
-      steps: [['건물 고르기', '건물마다 한 단원: 통사론, 형태론, 언어습득…'], ['라운드 클리어', '20문제 중 14문제 이상 정답'], ['점령', '지금 주인보다 점수가 높으면 깃발을 꽂습니다.']],
+      steps: [['건물 고르기', '건물마다 한 단원: 통사론, 형태론, 언어습득 등'], ['라운드 클리어', '20문제 중 14문제 이상 정답'], ['점령', '지금 주인보다 점수가 높으면 깃발을 꽂습니다.']],
       lock: '건물 4곳 클리어 시 개방', strip: '최고 점수를 깨고 건물을 차지하세요.' }
   };
   function miniFlag(i) {
@@ -279,7 +290,7 @@
   /* ---------- wide screens: 2-row campus + side panel ---------- */
   var WIDE = window.matchMedia ? window.matchMedia('(min-width: 1080px)') : { matches: false };
   function isWide() { return !!WIDE.matches; }
-  var WIDE_S = /^(home|campus|building|ranking|quest|result)$/;
+  var WIDE_S = /^(auth|home|campus|building|ranking|quest|result)$/;
   function vCampusWide() {
     var L = t(), st = S.state, me = st.me.username, ko = S.lang === 'ko';
     var sel = S.building && B[S.building] ? S.building : ORDER[0];
@@ -632,8 +643,8 @@
     app.className = 'app' + (wide ? ' wide' : '') + (/^(auth|quest|saving|boot|result)$/.test(s) || wide ? ' nodock' : '');
     document.body.classList.toggle('wide', wide);
     app.innerHTML = html;
-    document.body.classList.toggle('landing', s === 'auth');
-    var sc = document.getElementById('showcase'); if (sc) sc.innerHTML = s === 'auth' ? vShowcase() : '';
+    document.body.classList.toggle('landing', s === 'auth' && !wide);
+    var sc = document.getElementById('showcase'); if (sc) sc.innerHTML = s === 'auth' && !wide ? vShowcase() : '';
     if (s === 'quest') { var inp = document.getElementById('sa'); if (inp && !inp.disabled) inp.focus({ preventScroll: true }); }
   }
 
