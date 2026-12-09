@@ -213,6 +213,6 @@ html[lang=ko] .name.rt{word-break:keep-all}
 .demo{display:block;margin:14px auto 0;font-weight:900;font-size:13px;color:var(--red);border-bottom:2px solid var(--red);padding:2px 0}
 .demo-modal{align-items:center}
 .demo-modal .card{border-radius:28px;max-width:400px;margin:0 12px;padding:18px 0 20px;max-height:94vh;overflow:auto}
-.demo-modal img{display:block;width:100%;max-width:340px;margin:10px auto 0;border:2px solid var(--ink);border-radius:18px}
+.demo-modal video{display:block;width:100%;max-width:340px;margin:10px auto 0;border:2px solid var(--ink);border-radius:18px}
 .demo-cap{font-size:13.5px!important;padding:0 22px!important;line-height:1.5}
 .hl{text-decoration:none;color:var(--red);border-bottom:3px solid var(--red);padding:0 1px}

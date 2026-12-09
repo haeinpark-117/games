@@ -555,7 +555,7 @@
     else if (act === 'treedemo') {
       var dq = S.round.questions[S.round.i], m = document.createElement('div');
       m.className = 'modal demo-modal';
-      m.innerHTML = '<div class="card"><p class="demo-cap">' + t().treeDemoCap + '</p><img src="img/' + (/^MO/.test(dq.id) ? 'tree-demo-morph' : 'tree-demo-syntax') + '.gif?v=1" alt=""><button class="cta line sm" data-n="1">' + t().treeDemoClose + '</button></div>';
+      m.innerHTML = '<div class="card"><p class="demo-cap">' + t().treeDemoCap + '</p><video src="img/' + (/^MO/.test(dq.id) ? 'tree-demo-morph' : 'tree-demo-syntax') + '.mp4?v=2" autoplay loop muted playsinline></video><button class="cta line sm" data-n="1">' + t().treeDemoClose + '</button></div>';
       document.body.appendChild(m);
       m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('[data-n]')) m.remove(); });
     }
