@@ -10,7 +10,7 @@ let b = call({ action: 'register', username: 'bob', password: 'pw12', section: '
 // grading: perfect round = 1000
 function play(tok, bld, mode) {
   const s = call({ action: 'start', token: tok, building: bld }); assert(s.ok, JSON.stringify(s));
-  assert.equal(s.questions.length, 20); assert.equal(s.questions.filter(q => q.type === 'MC').length, 14);
+  assert.equal(s.questions.length, 20); assert.equal(s.questions.filter(q => q.type === 'MC').length, 16);
   const resp = s.questions.map((q, i) => ({ id: q.id, answer: mode === 'perfect' ? (q.type === 'MC' ? q.answer : q.type === 'TREE' ? require('./spans.js')(q.tree) : q.accepted[q.accepted.length - 1].toUpperCase() + '  ') : mode === 'skip' ? null : (i < 16 ? (q.type === 'MC' ? q.answer : q.type === 'TREE' ? require('./spans.js')(q.tree) : q.accepted[0]) : 'zzz') }));
   const r = call({ action: 'submit', token: tok, roundId: s.roundId, responses: resp }); assert(r.ok, JSON.stringify(r));
   // resubmit must fail
