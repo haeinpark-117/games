@@ -276,6 +276,48 @@
       '<div class="list">' + ORDER.map(campusItem).join('') + palace + '</div>' + dock('campus');
   }
 
+  /* ---------- wide screens: 2-row campus + side panel ---------- */
+  var WIDE = window.matchMedia ? window.matchMedia('(min-width: 1080px)') : { matches: false };
+  function isWide() { return !!WIDE.matches; }
+  function vCampusWide() {
+    var L = t(), st = S.state, me = st.me.username, ko = S.lang === 'ko';
+    var sel = S.building && B[S.building] ? S.building : ORDER[0];
+    if (sel === 'peace' && !st.palaceUnlocked) sel = ORDER[0];
+    var held = ORDER.concat('peace').filter(function (id) { var b = bOf(id); return b.holder && b.holder.username === me; }).length;
+    var cleared = st.cleared || [], need = st.palaceNeed;
+    function bar(cls) { return '<div class="wbar' + (cls || '') + '">' + Array.apply(null, Array(need)).map(function (_, i) { return '<i class="' + (i < cleared.length ? 'on' : '') + '"></i>'; }).join('') + '</div>'; }
+    function cell(id) {
+      var b = bOf(id), mine = b.holder && b.holder.username === me, isPal = id === 'peace', locked = isPal && !st.palaceUnlocked;
+      var who = locked ? L.holdK(need) : !b.holder ? (ko ? '빈 건물 · 첫 점령!' : 'Unclaimed · be first') : mine ? '⚑ ' + L.youHold : '⚑ @' + esc(b.holder.username);
+      var sc = locked ? Math.min(cleared.length, need) + '/' + need : b.holder ? b.holder.score : '—';
+      var cls = 'wc' + (isPal ? ' pal' : '') + (locked ? ' locked' : '') + (mine ? ' mine' : '') + (!b.holder && !locked ? ' empty' : '') + (sel === id ? ' sel' : '');
+      return '<button class="' + cls + '" data-bld="' + id + '"' + (locked ? ' data-locked="1"' : '') + '><img src="img/' + id + '.webp" alt=""><div class="wt"><div class="n">' + bname(id) +
+        (cleared.indexOf(id) > -1 ? ' <small class="ck">✓</small>' : '') + (locked ? ' ' + ic('lock', 15) : '') + '</div><div class="tp">' + B[id].topic + '</div>' + (isPal ? bar() : '') +
+        '<div class="h"><span class="who">' + who + '</span><span class="sc">' + sc + '</span></div></div></button>';
+    }
+    var b = bOf(sel), mine = b.holder && b.holder.username === me;
+    var side = '<div class="wcard wsel"><h3>' + (ko ? '선택한 건물' : 'Selected') + '</h3><img src="img/' + sel + '.webp" alt="">' +
+      '<div class="nm">' + bname(sel) + '</div><div class="tp">' + B[sel].topic + '</div>' +
+      '<div class="kv"><span>' + L.holder + '</span><span>' + (b.holder ? (mine ? L.you : '@' + esc(b.holder.username)) : '—') + '</span></div>' +
+      '<div class="kv"><span>' + (mine ? L.yourBest : L.toBeat) + '</span><b' + (mine ? ' style="color:' + RED + '"' : '') + '>' + (b.holder ? b.holder.score : '—') + '</b></div>' +
+      '<div class="kv"><span>' + L.best + '</span><b class="dim">' + (b.myBest != null ? b.myBest : '—') + '</b></div>' +
+      '<p class="wrule">' + L.rules(st.rules) + '</p>' +
+      '<button class="cta" data-act="start">✦ ' + L.go + ' ✦</button></div>';
+    var names = cleared.map(function (id) { return bname(id); }).join(' · ');
+    side += '<div class="wcard"><h3>' + (ko ? '평화의전당까지' : 'Road to Peace Palace') + '</h3>' + bar(' light') +
+      '<div class="kv"><b class="sm">' + L.clearedOf(Math.min(cleared.length, need), need) + '</b><span>' + (names || '—') + '</span></div></div>';
+    var rows = st.ranking.filter(function (r) { return r.section === st.me.section; }).slice(0, 5);
+    side += '<div class="wcard"><h3>' + (ko ? esc(st.me.section) + '분반 랭킹' : 'Section ' + esc(st.me.section) + ' ranking') + '</h3>' +
+      (rows.length ? rows.map(function (r, i) { var m = r.username === me; return '<div class="wrk' + (m ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span>' + char(r.char, 22, m) + '<span class="u">@' + esc(r.username) + '</span><span class="s">' + r.held + (ko ? '곳' : ' held') + '</span></div>'; }).join('') : '<p class="dim">' + L.none + '</p>') +
+      '<button class="wlink" data-go="ranking">' + (ko ? '전체 랭킹 보기 →' : 'Full ranking →') + '</button></div>';
+    var top = '<header class="wtop"><div class="wlogo">LINGQUEST CAMPUS<small>' + (ko ? '영어학개론 · 기말 복습' : 'Intro to English Linguistics · Final Review') + '</small></div><div class="sp"></div>' +
+      '<button class="wme" data-go="home">' + char(st.me.char, 30, true) + '<span><b>@' + esc(me) + '</b><small>' + (ko ? held + '곳 점령 · ' : held + ' held · ') + L.clearedOf(Math.min(cleared.length, need), need) + '</small></span></button>' +
+      '<button class="rb" data-act="lang" aria-label="language">' + (ko ? 'EN' : '한') + '</button>' +
+      '<button class="rb" data-go="ranking" aria-label="' + L.ranking + '">' + ic('trophy', 20) + '</button></header>';
+    return top + '<div class="wbody"><section class="wmap"><div class="whead"><h1>' + L.pick + '</h1><p>' + (ko ? '최고 점수를 넘으면 그 건물을 차지합니다. 서로 다른 ' + need + '곳을 클리어하면 평화의전당이 열립니다.' : 'Beat the best score to claim a building. Clear ' + need + ' different buildings to open the Peace Palace.') + '</p></div>' +
+      '<div class="wgrid">' + ORDER.concat('peace').map(cell).join('') + '</div></section><aside class="wside">' + side + '</aside></div>';
+  }
+
   function vBuilding() {
     var id = S.building, b = bOf(id), L = t(), me = S.state.me.username, mine = b.holder && b.holder.username === me;
     return hdr('<button class="rb" data-go="campus" aria-label="' + L.back + '">' + ic('back') + '</button>', bname(id), B[id].topic, blank()) +
@@ -500,13 +542,16 @@
     if (s === 'boot') html = loader(L.loading);
     else if (s === 'auth') html = vAuth();
     else if (s === 'home') html = vHome();
+    else if ((s === 'campus' || s === 'building') && isWide()) html = vCampusWide();
     else if (s === 'campus') html = vCampus();
     else if (s === 'building') html = vBuilding();
     else if (s === 'quest') html = vQuest();
     else if (s === 'saving') html = loader(L.saving);
     else if (s === 'result') html = vResult();
     else if (s === 'ranking') html = vRanking();
-    app.className = 'app' + (/^(auth|quest|saving|boot|result)$/.test(s) ? ' nodock' : '');
+    var wide = (s === 'campus' || s === 'building') && isWide();
+    app.className = 'app' + (wide ? ' wide' : '') + (/^(auth|quest|saving|boot|result)$/.test(s) || wide ? ' nodock' : '');
+    document.body.classList.toggle('wide', wide);
     app.innerHTML = html;
     document.body.classList.toggle('landing', s === 'auth');
     var sc = document.getElementById('showcase'); if (sc) sc.innerHTML = s === 'auth' ? vShowcase() : '';
@@ -558,6 +603,7 @@
     }).catch(function (e) { toast(errText(e)); S.round = null; refresh('campus'); });
   }
 
+  if (WIDE.addEventListener) WIDE.addEventListener('change', function () { if (S.state && /^(campus|building)$/.test(S.screen)) render(); });
   app.addEventListener('click', function (e) {
     var el = e.target.closest('button'); if (!el) return;
     var d = el.dataset;
@@ -569,7 +615,9 @@
     if (d.go) { setScreen(d.go); return; }
     if (d.bld) {
       if (d.locked) { toast(t().palaceLocked(S.state.palaceNeed)); return; }
-      S.building = d.bld; setScreen('building'); return;
+      S.building = d.bld;
+      if (isWide()) { S.screen = 'campus'; render(); return; }
+      setScreen('building'); return;
     }
     if (d.opt) { answer(d.opt); return; }
     if (d.word !== undefined) {   // tap = select one word; tap another = extend to a range; tap inside a range = start over there
