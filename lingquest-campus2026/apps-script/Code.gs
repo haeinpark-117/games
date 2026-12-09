@@ -19,6 +19,7 @@ var CONFIG = {
   POINTS: { MC: 70, SA: 140, STREAK: 10, STREAK_FROM: 3, SKIP: -20 },   // max 1,860 (16×70 + 4×140 + 18×10)
   MIN_CORRECT: 14,                // a round must have at least this many correct answers to count (clear)
   PALACE_UNLOCK_CLEARED: 4,       // clear this many different regular buildings (once each, any time) to open Peace Palace
+  PALACE: { PREFIX: 'PP', MC: 6, SA: 0 },   // per Peace Palace round: integrated items; the rest is spread evenly over the 7 topics
   ROUND_TTL_SEC: 3600,            // a started round must be submitted within 1 hour
   STATE_CACHE_SEC: 20
 };
@@ -303,6 +304,21 @@ function loadQuestions_() {
   return out;
 }
 
+// Take n items of one type, spread as evenly as possible over the topics (random topics get the extras).
+function spread_(topics, type, n, of) {
+  var out = [], buckets = {}, order = shuffle_(topics.slice());
+  order.forEach(function (t) { buckets[t] = of(t, type); });
+  while (out.length < n) {
+    var added = false;
+    for (var i = 0; i < order.length && out.length < n; i++) {
+      var q = buckets[order[i]].shift();
+      if (q) { out.push(q); added = true; }
+    }
+    if (!added) break;
+  }
+  return out;
+}
+
 function shuffle_(a) {
   for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
   return a;
@@ -316,10 +332,22 @@ function start_(req) {
     var pub = publicState_(computeState_(), me);
     if (!pub.palaceUnlocked) throw new Error('PALACE_LOCKED');
   }
-  var pool = loadQuestions_().filter(function (q) { return b.prefix === '*' || q.prefix === b.prefix; });
-  var mc = shuffle_(pool.filter(function (q) { return q.type === 'MC'; })).slice(0, CONFIG.ROUND.MC);
-  var trees = shuffle_(pool.filter(function (q) { return q.type === 'TREE'; })).slice(0, b.id === 'peace' ? 1 : CONFIG.TREES_PER_ROUND);
-  var sa = shuffle_(pool.filter(function (q) { return q.type === 'SA'; })).slice(0, CONFIG.ROUND.SA - trees.length);
+  var all = loadQuestions_(), mc, sa, trees;
+  if (b.id === 'peace') {
+    // Grand Peace Palace: integrated (PP-) items + an even spread over the 7 topics
+    var P = CONFIG.PALACE, topics = BUILDINGS.filter(function (x) { return x.id !== 'peace'; }).map(function (x) { return x.prefix; });
+    var of = function (pre, type) { return shuffle_(all.filter(function (q) { return q.prefix === pre && q.type === type; })); };
+    trees = shuffle_(all.filter(function (q) { return q.type === 'TREE' && q.prefix !== P.PREFIX; })).slice(0, 1);
+    mc = of(P.PREFIX, 'MC').slice(0, P.MC);
+    sa = of(P.PREFIX, 'SA').slice(0, P.SA);
+    mc = mc.concat(spread_(topics, 'MC', CONFIG.ROUND.MC - mc.length, of));
+    sa = sa.concat(spread_(topics, 'SA', CONFIG.ROUND.SA - trees.length - sa.length, of));
+  } else {
+    var pool = all.filter(function (q) { return q.prefix === b.prefix; });
+    mc = shuffle_(pool.filter(function (q) { return q.type === 'MC'; })).slice(0, CONFIG.ROUND.MC);
+    trees = shuffle_(pool.filter(function (q) { return q.type === 'TREE'; })).slice(0, CONFIG.TREES_PER_ROUND);
+    sa = shuffle_(pool.filter(function (q) { return q.type === 'SA'; })).slice(0, CONFIG.ROUND.SA - trees.length);
+  }
   var qs = shuffle_(mc.concat(sa, trees));
   var roundId = Utilities.getUuid();
   CacheService.getScriptCache().put('round_' + roundId,
