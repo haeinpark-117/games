@@ -238,8 +238,8 @@ html[lang=ko] .name.rt{word-break:keep-all}
 .sc-in{width:100%;padding:8px 0 24px}
 .sc-k{font-weight:900;font-size:12px;letter-spacing:1.8px;text-transform:uppercase;color:var(--red)}
 html[lang=ko] .sc-k{letter-spacing:.4px;font-size:13px}
-.showcase h1{font-weight:900;font-size:64px;line-height:.98;letter-spacing:-3px;margin:12px 0 14px}
-html[lang=ko] .showcase h1{letter-spacing:-2px;font-size:58px;line-height:1.08}
+.showcase h1{font-weight:900;font-size:56px;line-height:.98;letter-spacing:-3px;margin:12px 0 14px}
+html[lang=ko] .showcase h1{letter-spacing:-2px;font-size:52px;line-height:1.08}
 .showcase p{font-weight:700;font-size:15px;line-height:1.55;color:#444;max-width:520px}
 .sc-map{margin-top:24px;background:var(--paper);border:2.5px solid var(--ink);border-radius:28px;padding:16px 16px 14px}
 .sc-peace{display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:18px;padding:8px 16px 8px 8px}

@@ -194,10 +194,10 @@
 
   /* ---------- landing showcase (desktop) + strip (phone) ---------- */
   var SHOW = {
-    en: { kick: 'Intro to English Linguistics · Final Review', h: 'Claim the<br>campus.', p: 'Every building is a topic. Beat the best score and the building is yours. Clear any 4 buildings to open the Grand Peace Palace.',
+    en: { kick: 'Intro to English Linguistics · Final Review', h: 'Conquer the final<br>on a campus tour!', p: 'Every building on campus holds a mission tied to the exam. Complete the missions one by one, clear 4 buildings, and take on the Grand Peace Palace!',
       steps: [['Pick a building', 'Each one is a chapter: syntax, morphology, acquisition…'], ['Clear the round', '20 questions. Get 14 or more right.'], ['Take it', 'Score higher than the holder and plant your flag.']],
       lock: 'Clear any 4 to unlock', strip: 'Beat the best score. Take the building.' },
-    ko: { kick: '영어학개론 · 기말 복습', h: '캠퍼스<br>땅따먹기', p: '건물 하나가 기말 범위 한 단원입니다. 최고 점수를 깨면 그 건물을 차지합니다. 서로 다른 건물 네 곳을 클리어하면 평화의전당이 열립니다.',
+    ko: { kick: '영어학개론 · 기말 복습', h: '캠퍼스 투어로<br>기말고사 정복하기!', p: '캠퍼스 곳곳의 건물마다 시험 범위와 관련된 미션이 기다리고 있습니다. 미션을 하나씩 완료해 4개 건물을 클리어하고, 평화의전당까지 도전해 보세요!',
       steps: [['건물 고르기', '건물마다 한 단원: 통사론, 형태론, 언어습득…'], ['라운드 클리어', '20문제 중 14문제 이상 정답'], ['점령', '지금 주인보다 점수가 높으면 깃발을 꽂습니다.']],
       lock: '건물 4곳 클리어 시 개방', strip: '최고 점수를 깨고 건물을 차지하세요.' }
   };
