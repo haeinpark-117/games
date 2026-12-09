@@ -11,7 +11,7 @@ for (const [b, nt] of [['hotel', 2], ['main', 2], ['cheong', 0], ['peace', 1]]) 
   assert.equal(types.TREE || 0, nt); assert.equal(s.questions.length, 20);
   const resp = s.questions.map(q => ({ id: q.id, answer: q.type === 'MC' ? q.answer : q.type === 'TREE' ? labels(q.tree) : q.accepted[0] }));
   const r = call({ action: 'submit', token: a.token, roundId: s.roundId, responses: resp });
-  assert.equal(r.result.score, 2000, JSON.stringify(r.result)); 
+  assert.equal(r.result.score, 1860, JSON.stringify(r.result)); 
 }
 // wrong tree gets no points
 const s = call({ action: 'start', token: a.token, building: 'hotel' });

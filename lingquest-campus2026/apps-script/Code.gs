@@ -16,7 +16,7 @@ var CONFIG = {
   CHARACTERS: ['bloom', 'kiwi', 'boba', 'zap', 'mango'],
   ROUND: { MC: 16, SA: 4 },       // 20 questions per round (SA slots include trees in main/hotel)
   TREES_PER_ROUND: 2,             // in buildings that have TREE items, this many of the SA slots become tree questions (Peace Palace: 1)
-  POINTS: { MC: 70, SA: 140, STREAK: 10, STREAK_FROM: 3, SKIP: -20 },   // max 2,000
+  POINTS: { MC: 70, SA: 140, STREAK: 10, STREAK_FROM: 3, SKIP: -20 },   // max 1,860 (16×70 + 4×140 + 18×10)
   MIN_CORRECT: 14,                // a round must have at least this many correct answers to count (clear)
   PALACE_UNLOCK_CLEARED: 4,       // clear this many different regular buildings (once each, any time) to open Peace Palace
   ROUND_TTL_SEC: 3600,            // a started round must be submitted within 1 hour

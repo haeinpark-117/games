@@ -18,7 +18,7 @@ function play(tok, bld, mode) {
   return r.result;
 }
 let r1 = play(b.token, 'main', 'half'); console.log('half', r1.score, r1.claimed); assert.equal(r1.score, 5 * 0 + r1.score);
-let r2 = play(a.token, 'main', 'perfect'); console.log('perfect', r2.score, r2.claimed, r2.prevHolder); assert.equal(r2.score, 2000); assert(r2.claimed);
+let r2 = play(a.token, 'main', 'perfect'); console.log('perfect', r2.score, r2.claimed, r2.prevHolder); assert.equal(r2.score, 1860); assert(r2.claimed);
 let r3 = play(b.token, 'main', 'perfect'); console.log('tie', r3.score, r3.claimed, r3.toBeat); assert(!r3.claimed); // tie keeps earlier holder
 let r4 = play(b.token, 'cheong', 'skip'); console.log('skip', r4.score); assert.equal(r4.score, 0);
 assert.equal(call({ action: 'start', token: a.token, building: 'peace' }).error, 'PALACE_LOCKED');
