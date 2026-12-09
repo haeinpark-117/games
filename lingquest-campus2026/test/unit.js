@@ -27,4 +27,15 @@ const st = call({ action: 'state', token: a.token }); console.log('held', st.hel
 assert(st.palaceUnlocked);
 const pr = play(a.token, 'peace', 'perfect'); assert(pr.claimed);
 assert.equal(call({ action: 'state', token: 'bad' }).error, 'AUTH');
+// palace rule: clear 4 different buildings (holding not required)
+assert(!call({ action: 'state', token: b.token }).palaceUnlocked);   // bob cleared main only
+['cheong', 'lib'].forEach(x => { const r = play(b.token, x, 'half'); assert(r.cleared && !r.claimed); });
+let sb = call({ action: 'state', token: b.token }); console.log('bob cleared', sb.cleared, 'held', sb.held); assert(!sb.palaceUnlocked && sb.cleared.length === 3);
+// a quit round with 16 correct must NOT count as a clear
+{ const s = call({ action: 'start', token: b.token, building: 'libarts' });
+  const resp = s.questions.map((q, i) => i < 16 ? ({ id: q.id, answer: q.type === 'MC' ? q.answer : q.type === 'TREE' ? require('./spans.js')(q.tree) : q.accepted[0] }) : undefined);
+  const r = call({ action: 'submit', token: b.token, roundId: s.roundId, responses: resp.slice(0, 16), partial: true }); assert(r.ok, JSON.stringify(r)); }
+sb = call({ action: 'state', token: b.token }); assert(!sb.palaceUnlocked && sb.cleared.indexOf('libarts') < 0);
+play(b.token, 'libarts', 'half');
+sb = call({ action: 'state', token: b.token }); console.log('bob cleared', sb.cleared, 'held', sb.held, 'unlocked', sb.palaceUnlocked); assert(sb.palaceUnlocked && sb.held === 0);
 console.log('ALL OK');

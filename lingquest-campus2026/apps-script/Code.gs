@@ -18,7 +18,7 @@ var CONFIG = {
   TREES_PER_ROUND: 2,             // in buildings that have TREE items, this many of the SA slots become tree questions (Peace Palace: 1)
   POINTS: { MC: 70, SA: 140, STREAK: 10, STREAK_FROM: 3, SKIP: -20 },   // max 2,000
   MIN_CORRECT: 14,                // a round must have at least this many correct answers to count (clear)
-  PALACE_UNLOCK_HELD: 4,          // buildings a player must hold at the same time
+  PALACE_UNLOCK_CLEARED: 4,       // clear this many different regular buildings (once each, any time) to open Peace Palace
   ROUND_TTL_SEC: 3600,            // a started round must be submitted within 1 hour
   STATE_CACHE_SEC: 20
 };
@@ -197,7 +197,7 @@ function computeState_() {
     var u = r[1], b = r[2], sc = Number(r[3]), t = new Date(r[0]).getTime();
     if (!u || !users[u]) return;
     keep(best, u, b, sc, t);
-    if (Number(r[4]) >= CONFIG.MIN_CORRECT) keep(claim, u, b, sc, t);
+    if (Number(r[4]) >= CONFIG.MIN_CORRECT && !/^quit/.test(String(r[7]))) keep(claim, u, b, sc, t);   // quit rounds never clear
   });
   // holder per building: highest cleared score; ties go to whoever reached it first
   var holders = {};
@@ -210,7 +210,9 @@ function computeState_() {
     });
     holders[b.id] = h;
   });
-  var st = { users: users, best: best, holders: holders };
+  var cleared = {};
+  Object.keys(claim).forEach(function (u) { cleared[u] = Object.keys(claim[u]); });
+  var st = { users: users, best: best, holders: holders, cleared: cleared };
   try { cache.put('state', JSON.stringify(st), CONFIG.STATE_CACHE_SEC); } catch (e) { /* too big to cache: fine */ }
   return st;
 }
@@ -250,14 +252,15 @@ function publicState_(st, me) {
       myBest: myBest[b.id] ? myBest[b.id].score : null
     };
   });
-  var heldRegular = heldBy_(st, me.username, true);
+  var clearedRegular = ((st.cleared || {})[me.username] || []).filter(function (id) { return id !== 'peace'; });
   return {
     me: me,
     buildings: buildings,
     ranking: ranking_(st),
     held: heldBy_(st, me.username, false),
-    palaceUnlocked: heldRegular >= CONFIG.PALACE_UNLOCK_HELD || !!(st.holders.peace && st.holders.peace.username === me.username),
-    palaceNeed: CONFIG.PALACE_UNLOCK_HELD,
+    cleared: clearedRegular,
+    palaceUnlocked: clearedRegular.length >= CONFIG.PALACE_UNLOCK_CLEARED || !!(st.holders.peace && st.holders.peace.username === me.username),
+    palaceNeed: CONFIG.PALACE_UNLOCK_CLEARED,
     rules: { round: CONFIG.ROUND, points: CONFIG.POINTS, minCorrect: CONFIG.MIN_CORRECT }
   };
 }
