@@ -32,7 +32,7 @@
       rules: function (R) { return 'Quit any time: your score so far still counts toward the ranking. <b>' + (R.round.MC + R.round.SA) + ' questions</b>: ' + R.round.MC + ' multiple choice (+' + R.points.MC + ') and ' + R.round.SA + ' short answer (+' + R.points.SA + '). From the <b>3rd correct answer in a row</b>, each correct answer adds +' + R.points.STREAK + '. Skip: ' + R.points.SKIP + '.'; },
       claimRule: function (R) { return 'To clear a round, get <b>at least ' + R.minCorrect + ' correct</b>. A cleared round with a score <b>higher</b> than the current holder claims the building.'; },
       quit: 'Quit now? Your score so far will be saved and counted in the ranking. (A quit round cannot claim a building.)', quitYes: 'Save and quit', quitNo: 'Keep playing', quitNone: 'Quit this round? You have not answered anything yet.', quitNoneYes: 'Quit', quitT: 'Score saved.', quitTag: 'QUIT · SAVED', quitSub: function (a, n, k) { return a + ' of ' + n + ' answered. Claiming needs ' + k + ' correct in a full round.'; },
-      typeAnswer: 'Type your answer · case does not matter', treeHint: 'Tap the first and last word of a phrase (or one word), then tap its label. Build every node, including word categories. Tap a node to delete it.', treeWrong: 'Red nodes in your tree are wrong; red nodes in the correct tree are the ones you missed.', treeYours: 'YOUR TREE', treeCorrect: 'CORRECT TREE', treeReset: 'Start over', treeSelectFirst: 'Select the word(s) first.', treeUndo: '↶ Undo', treeDelete: 'Delete', treeCancel: 'Cancel', treeDup: 'That node already exists.', treeStep1: '① Tap a word, or swipe across several words', treeChosen: function (w) { return '② <b>' + esc(w) + '</b> selected → tap a label below'; }, treePicked: function (l, w) { return '<b>' + l + '</b> over "' + esc(w) + '"'; }, submit: 'Submit', next: 'Next', finish: 'See result', skip: 'Skip −20',
+      typeAnswer: 'Type your answer · case does not matter', treeHint: 'Tap the first and last word of a phrase (or one word), then tap its label. Build every node, including word categories. Tap a node to delete it.', treeWrong: 'Red nodes in your tree are wrong; red nodes in the correct tree are the ones you missed.', treeYours: 'YOUR TREE', treeCorrect: 'CORRECT TREE', treeReset: 'Start over', treeSelectFirst: 'Select the word(s) first.', treeUndo: '↶ Undo', treeDemo: '▶ How to build a tree', treeDemoCap: 'Example: start with S over the whole sentence, split it into NP and VP, then work down to word categories.', treeDemoClose: 'Got it', treeDelete: 'Delete', treeCancel: 'Cancel', treeDup: 'That node already exists.', treeStep1: '① Tap a word, or swipe across several words', treeChosen: function (w) { return '② <b>' + esc(w) + '</b> selected → tap a label below'; }, treePicked: function (l, w) { return '<b>' + l + '</b> over "' + esc(w) + '"'; }, submit: 'Submit', next: 'Next', finish: 'See result', skip: 'Skip −20',
       correct: 'Correct', wrong: 'Not quite', skipped: 'Skipped', answer: 'Answer: ',
       claimed: 'CLAIMED', claimedT: "It's yours now!", defended: 'STILL YOURS', defendedT: 'You kept your building.',
       newBest: 'NEW BEST', notYet: 'NOT YET', notYetT: function (s) { return 'Score above ' + s + ' to claim it.'; },
@@ -59,7 +59,7 @@
       rules: function (R) { return '중간에 그만둬도 그때까지의 점수는 랭킹에 반영됩니다. <b>' + (R.round.MC + R.round.SA) + '문제</b>: 객관식 ' + R.round.MC + '개(+' + R.points.MC + '), 단답형 ' + R.round.SA + '개(+' + R.points.SA + '). <b>3연속 정답부터</b> 정답마다 +' + R.points.STREAK + '. 건너뛰기 ' + R.points.SKIP + '.'; },
       claimRule: function (R) { return '<b>' + R.minCorrect + '문제 이상 맞혀야</b> 클리어입니다. 클리어한 판의 점수가 현재 점령자보다 <b>높으면</b> 건물을 점령합니다.'; },
       quit: '지금 그만둘까요? 지금까지의 점수는 저장되어 랭킹에 반영됩니다. (중도 종료한 판으로는 건물을 점령할 수 없습니다.)', quitYes: '저장하고 그만두기', quitNo: '계속하기', quitNone: '이번 판을 그만둘까요? 아직 푼 문제가 없습니다.', quitNoneYes: '그만두기', quitT: '점수를 저장했습니다.', quitTag: '중도 종료 · 저장됨', quitSub: function (a, n, k) { return n + '문제 중 ' + a + '문제 풀이. 점령하려면 끝까지 풀어 ' + k + '문제 이상 맞혀야 합니다.'; },
-      typeAnswer: '답을 입력하세요 · 대소문자 무관', treeHint: '구의 첫 단어와 마지막 단어를 누르고(한 단어면 그 단어만) 라벨을 누르세요. 품사까지 모든 노드를 직접 만들어야 합니다. 만든 노드를 누르면 지워집니다.', treeWrong: '내 트리의 빨간 노드는 틀린 노드이고, 정답 트리의 빨간 노드는 빠뜨린 노드입니다.', treeYours: '내가 그린 트리', treeCorrect: '정답 트리', treeReset: '처음부터 다시', treeSelectFirst: '먼저 단어를 선택하세요.', treeUndo: '↶ 되돌리기', treeDelete: '삭제', treeCancel: '취소', treeDup: '이미 있는 노드입니다.', treeStep1: '① 단어를 누르거나, 여러 단어를 손가락으로 쓸어 선택하세요', treeChosen: function (w) { return '② <b>' + esc(w) + '</b> 선택됨 → 아래에서 라벨을 누르세요'; }, treePicked: function (l, w) { return '<b>' + l + '</b> 노드 ("' + esc(w) + '")'; }, submit: '제출', next: '다음', finish: '결과 보기', skip: '건너뛰기 −20',
+      typeAnswer: '답을 입력하세요 · 대소문자 무관', treeHint: '구의 첫 단어와 마지막 단어를 누르고(한 단어면 그 단어만) 라벨을 누르세요. 품사까지 모든 노드를 직접 만들어야 합니다. 만든 노드를 누르면 지워집니다.', treeWrong: '내 트리의 빨간 노드는 틀린 노드이고, 정답 트리의 빨간 노드는 빠뜨린 노드입니다.', treeYours: '내가 그린 트리', treeCorrect: '정답 트리', treeReset: '처음부터 다시', treeSelectFirst: '먼저 단어를 선택하세요.', treeUndo: '↶ 되돌리기', treeDemo: '▶ 트리 그리는 법 보기', treeDemoCap: '예시: 문장 전체를 S로 묶고, NP와 VP로 나눈 뒤, 품사까지 내려가며 만듭니다.', treeDemoClose: '알겠어요', treeDelete: '삭제', treeCancel: '취소', treeDup: '이미 있는 노드입니다.', treeStep1: '① 단어를 누르거나, 여러 단어를 손가락으로 쓸어 선택하세요', treeChosen: function (w) { return '② <b>' + esc(w) + '</b> 선택됨 → 아래에서 라벨을 누르세요'; }, treePicked: function (l, w) { return '<b>' + l + '</b> 노드 ("' + esc(w) + '")'; }, submit: '제출', next: '다음', finish: '결과 보기', skip: '건너뛰기 −20',
       correct: '정답', wrong: '오답', skipped: '건너뜀', answer: '정답: ',
       claimed: 'CLAIMED', claimedT: '점령 성공!', defended: '수성 성공', defendedT: '건물을 지켰습니다.',
       newBest: '최고 기록', notYet: '점령 실패', notYetT: function (s) { return s + '점보다 높아야 점령합니다.'; },
@@ -337,7 +337,8 @@
     } else if (hasSel) {
       status = '<span>' + L.treeChosen(info.words.slice(lo, hi + 1).join(' ')) + '</span><button class="tbtn" data-act="treeclear">' + L.treeCancel + '</button>';
     } else status = '<span>' + L.treeStep1 + '</span>';
-    return '<div class="tstatus' + (hasSel || T.pick ? ' on' : '') + '">' + status + '</div>' +
+    return '<button class="demo" data-act="treedemo">' + L.treeDemo + '</button>' +
+      '<div class="tstatus' + (hasSel || T.pick ? ' on' : '') + '">' + status + '</div>' +
       drawTree(info.words, T.spans, { editable: true, state: T, pick: T.pick }) +
       '<div class="chips">' + sets[0].map(chip).join('') + '</div>' +
       (sets[1].length ? '<div class="chips small">' + sets[1].map(chip).join('') + '</div>' : '') +
@@ -548,6 +549,13 @@
     else if (act === 'skip') answer(null);
     else if (act === 'tree') { var T2 = treeState(S.round); if (T2.spans.length) answer(T2.spans.slice()); }
     else if (act === 'treereset') { var T3 = treeState(S.round); T3.spans = []; T3.a = T3.b = null; T3.pick = null; render(); }
+    else if (act === 'treedemo') {
+      var dq = S.round.questions[S.round.i], m = document.createElement('div');
+      m.className = 'modal demo-modal';
+      m.innerHTML = '<div class="card"><p class="demo-cap">' + t().treeDemoCap + '</p><img src="img/' + (/^MO/.test(dq.id) ? 'tree-demo-morph' : 'tree-demo-syntax') + '.gif?v=1" alt=""><button class="cta line sm" data-n="1">' + t().treeDemoClose + '</button></div>';
+      document.body.appendChild(m);
+      m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('[data-n]')) m.remove(); });
+    }
     else if (act === 'treeundo') { var T4 = treeState(S.round); T4.spans.pop(); T4.pick = null; render(); }
     else if (act === 'treedel') { var T5 = treeState(S.round); T5.spans = T5.spans.filter(function (x) { return x !== T5.pick; }); T5.pick = null; render(); }
     else if (act === 'treeclear') { var T6 = treeState(S.round); T6.a = T6.b = null; T6.pick = null; render(); }
