@@ -142,8 +142,8 @@
     return '<g><path d="M0 46 V-28" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/><path d="M2 -28 H40 L31 -17 L40 -6 H2 Z" fill="' + fill + '" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/></g>';
   }
   // question text markup: __word__ = the word the question is about (red underline)
-  function fmt(s) { return esc(s).replace(/__([^_]+?)__/g, '<u class="hl">$1</u>'); }
-  function plain(s) { return String(s == null ? '' : s).replace(/__([^_]+?)__/g, '$1'); }
+  function fmt(s) { return esc(s).replace(/(^|[^_])__([^_]+?)__(?!_)/g, '$1<u class="hl">$2</u>'); }
+  function plain(s) { return String(s == null ? '' : s).replace(/(^|[^_])__([^_]+?)__(?!_)/g, '$1$2'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /* ---------- render helpers ---------- */
