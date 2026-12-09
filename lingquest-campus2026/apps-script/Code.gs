@@ -21,7 +21,8 @@ var CONFIG = {
   PALACE_UNLOCK_CLEARED: 4,       // clear this many different regular buildings (once each, any time) to open Peace Palace
   PALACE: { PREFIX: 'PP', MC: 6, SA: 0 },   // per Peace Palace round: integrated items; the rest is spread evenly over the 7 topics
   ROUND_TTL_SEC: 3600,            // a started round must be submitted within 1 hour
-  STATE_CACHE_SEC: 20
+  STATE_CACHE_SEC: 300,           // every write (register/submit/reset) clears it, so this can be long
+  QUESTION_CACHE_SEC: 600         // question bank is cached 10 min; run setup() to apply sheet edits immediately
 };
 
 // Building id -> question-ID prefix in the Questions sheet
@@ -48,6 +49,7 @@ function setup() {
   ensureSheet_(ss, 'Scores', SCORE_HEADERS);
   var qs = ss.getSheetByName('Questions');
   if (!qs) throw new Error('Import the "Questions" tab from the question-bank xlsx first.');
+  clearQuestionCache_();
   var n = loadQuestions_().length;
   Logger.log('Setup complete. Active questions: ' + n);
 }
@@ -135,7 +137,8 @@ function register_(req) {
     var salt = Utilities.getUuid(), token = Utilities.getUuid();
     sh.appendRow([username, username, "'" + String(req.section), ch, lang, salt, hash_(salt, pw), token, new Date()]);
     CacheService.getScriptCache().remove('state');
-    return { token: token, me: { username: username, section: String(req.section), char: ch, lang: lang } };
+    var me = { username: username, section: String(req.section), char: ch, lang: lang };
+    return { token: token, me: me, state: publicState_(computeState_(), me) };
   } finally { lock.releaseLock(); }
 }
 
@@ -147,7 +150,8 @@ function login_(req) {
     if (String(r[0]) === username) {
       if (hash_(r[5], String(req.password || '')) !== r[6]) throw new Error('WRONG_PASSWORD');
       // The token is kept (not rotated), so logging in on a phone does not log out the laptop.
-      return { token: r[7], me: { username: r[0], section: sec_(r[2]), char: r[3], lang: r[4] } };
+      var me = { username: r[0], section: sec_(r[2]), char: r[3], lang: r[4] };
+      return { token: r[7], me: me, state: publicState_(computeState_(), me) };
     }
   }
   throw new Error('NO_SUCH_USER');
@@ -155,9 +159,15 @@ function login_(req) {
 
 function userByToken_(token) {
   if (!token) throw new Error('AUTH');
+  var cache = CacheService.getScriptCache(), key = 'tok_' + token, hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
   var rows = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Users').getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) {
-    if (rows[i][7] === token) return { username: rows[i][0], section: sec_(rows[i][2]), char: rows[i][3], lang: rows[i][4] };
+    if (rows[i][7] === token) {
+      var me = { username: rows[i][0], section: sec_(rows[i][2]), char: rows[i][3], lang: rows[i][4] };
+      cache.put(key, JSON.stringify(me), 21600);
+      return me;
+    }
   }
   throw new Error('AUTH');
 }
@@ -281,7 +291,29 @@ function treeSpans_(str) {
   return out.sort();
 }
 
+/** The question bank (~200 KB) is cached in 30k-character chunks (CacheService allows 100 KB per key). */
 function loadQuestions_() {
+  var cache = CacheService.getScriptCache(), n = Number(cache.get('qs_n') || 0);
+  if (n) {
+    var keys = []; for (var k = 0; k < n; k++) keys.push('qs_' + k);
+    var got = cache.getAll(keys), parts = keys.map(function (x) { return got[x]; });
+    if (parts.every(function (x) { return x != null; })) { try { return JSON.parse(parts.join('')); } catch (e) { /* rebuild */ } }
+  }
+  var out = readQuestions_();
+  try {
+    var str = JSON.stringify(out), map = {}, cnt = 0;
+    for (var i = 0; i < str.length; i += 30000) map['qs_' + (cnt++)] = str.slice(i, i + 30000);
+    map.qs_n = String(cnt);
+    cache.putAll(map, CONFIG.QUESTION_CACHE_SEC);
+  } catch (e) { /* caching is best-effort */ }
+  return out;
+}
+function clearQuestionCache_() {
+  var cache = CacheService.getScriptCache(), keys = ['qs_n'];
+  for (var k = 0; k < 20; k++) keys.push('qs_' + k);
+  cache.removeAll(keys);
+}
+function readQuestions_() {
   var rows = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Questions').getDataRange().getValues();
   var h = rows[0].map(function (x) { return String(x).trim(); });
   function col(name) { var i = h.indexOf(name); if (i < 0) throw new Error('Questions sheet is missing column: ' + name); return i; }

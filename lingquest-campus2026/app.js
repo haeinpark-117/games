@@ -676,12 +676,14 @@
     if (s === 'quest') { var inp = document.getElementById('sa'); if (inp && !inp.disabled) inp.focus({ preventScroll: true }); }
   }
 
+  // Last good state is kept on the device so the next visit can draw instantly while fresh data loads.
+  function setState(st) { S.state = st; try { sset('lq_state', JSON.stringify(st)); } catch (e) { } }
   function refresh(next) {
-    return api('state').then(function (d) { S.state = d; if (next) setScreen(next); else render(); })
+    return api('state').then(function (d) { setState(d); if (next) setScreen(next); else if (S.screen !== 'quest' && S.screen !== 'saving') render(); })
       .catch(function (e) { toast(errText(e)); if (!S.token) setScreen('auth'); });
   }
   function logout(silent) {
-    S.token = null; S.state = null; sset('lq_token', null); S.auth.mode = 'login'; S.auth.err = '';
+    S.token = null; S.state = null; sset('lq_token', null); sset('lq_state', null); S.auth.mode = 'login'; S.auth.err = '';
     if (silent !== true) toast(t().logout);
     setScreen('auth');
   }
@@ -716,7 +718,7 @@
     var R = S.round;
     setScreen('saving');
     api('submit', roundPayload(R, partial)).then(function (d) {
-      S.state = d.state; S.round = null;
+      setState(d.state); S.round = null;
       if (d.result) { S.result = d.result; setScreen('result'); } else setScreen('campus');
     }).catch(function (e) { toast(errText(e)); S.round = null; refresh('campus'); });
   }
@@ -820,7 +822,9 @@
     call.then(function (d) {
       S.token = d.token; sset('lq_token', d.token);
       if (a.mode === 'login' && d.me.lang && !sget('lq_lang')) S.lang = d.me.lang;
-      a.err = ''; return refresh('home');
+      a.err = '';
+      if (d.state) { setState(d.state); setScreen('home'); return; }
+      return refresh('home');
     }).catch(function (err) {
       a.err = errText(err); btn.disabled = false;
       var el = document.getElementById('err'); if (el) el.textContent = a.err;
@@ -848,5 +852,8 @@
 
   /* ---------- boot ---------- */
   render();
-  if (S.token) refresh('home'); else setScreen('auth');
+  var cached = null;
+  if (S.token) { try { cached = JSON.parse(sget('lq_state') || 'null'); } catch (e) { cached = null; } }
+  if (S.token && cached && cached.me) { S.state = cached; setScreen('home'); refresh(); }   // instant draw, then update
+  else if (S.token) refresh('home'); else setScreen('auth');
 })();

@@ -21,7 +21,9 @@ const cache = {};
 const ctx = {
   Logger: { log: console.log },
   SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => sheets[n] || null, insertSheet: n => makeSheet(n, []) }) },
-  CacheService: { getScriptCache: () => ({ get: k => (cache[k] && cache[k].exp > Date.now()) ? cache[k].v : null, put: (k, v, sec) => { cache[k] = { v, exp: Date.now() + sec * 1000 }; }, remove: k => { delete cache[k]; } }) },
+  CacheService: { getScriptCache: () => ({ get: k => (cache[k] && cache[k].exp > Date.now()) ? cache[k].v : null, put: (k, v, sec) => { cache[k] = { v, exp: Date.now() + sec * 1000 }; }, remove: k => { delete cache[k]; },
+    getAll(ks) { const o = {}; ks.forEach(k => { const v = this.get(k); if (v != null) o[k] = v; }); return o; },
+    putAll(m, sec) { Object.keys(m).forEach(k => this.put(k, m[k], sec)); }, removeAll(ks) { ks.forEach(k => delete cache[k]); } }) },
   LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
   Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: { SHA_256: 'sha256' }, Charset: { UTF_8: 'utf8' },
     computeDigest: (a, s) => [...crypto.createHash('sha256').update(s, 'utf8').digest()], base64Encode: b => Buffer.from(b).toString('base64') },
