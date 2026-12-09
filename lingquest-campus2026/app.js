@@ -141,6 +141,9 @@
   function flagSvg(fill) {
     return '<g><path d="M0 46 V-28" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/><path d="M2 -28 H40 L31 -17 L40 -6 H2 Z" fill="' + fill + '" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/></g>';
   }
+  // question text markup: __word__ = the word the question is about (red underline)
+  function fmt(s) { return esc(s).replace(/__(.+?)__/g, '<u class="hl">$1</u>'); }
+  function plain(s) { return String(s == null ? '' : s).replace(/__(.+?)__/g, '$1'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /* ---------- render helpers ---------- */
@@ -367,13 +370,13 @@
     var html = '<div class="qh"><button class="rb" data-act="quit" aria-label="quit">' + ic('x', 20) + '</button><div class="qbar"><i style="width:' + pct + '%"></i></div><span class="qn">' + (i + 1) + '/' + n + '</span></div>' +
       '<div class="qmeta"><span>' + (q.type === 'MC' ? 'MC +' + R.points.MC : (q.type === 'TREE' ? 'TREE +' : 'SA +') + R.points.SA) + '</span><span class="pts">' + live.correct + '/' + R.minCorrect + ' ✓ · ' + live.score + ' ' + L.pts +
       (live.streak >= 2 ? ' · <span class="streak">' + L.streak(live.streak) + '</span>' : '') + '</span></div>' +
-      '<div class="qq">' + esc(q.q) + '</div>';
+      '<div class="qq">' + fmt(q.q) + '</div>';
     var r = R.responses[i], ok = done ? isRight(q, r) : null;
     if (q.type === 'MC') {
       html += '<div class="opts">' + q.options.map(function (o, k) {
         var Lt = 'ABCD'[k], cls = '';
         if (done) cls = Lt === q.answer ? 'right' : (Lt === r ? 'wrong' : 'dim');
-        return '<button class="opt ' + cls + '" data-opt="' + Lt + '"' + (done ? ' disabled style="opacity:' + (cls === 'dim' ? '.4' : '1') + '"' : '') + '><span class="L">' + Lt + '</span><span>' + esc(o) + '</span></button>';
+        return '<button class="opt ' + cls + '" data-opt="' + Lt + '"' + (done ? ' disabled style="opacity:' + (cls === 'dim' ? '.4' : '1') + '"' : '') + '><span class="L">' + Lt + '</span><span>' + fmt(o) + '</span></button>';
       }).join('') + '</div>';
     } else if (q.type === 'TREE') {
       html += vTree(q, done ? null : treeState(R), done, r);
@@ -385,7 +388,7 @@
       html += '<div class="fb' + (ok ? '' : ' no') + '"><div class="v">' + v + '</div>' +
         (ok || q.type === 'TREE' ? '' : '<div class="a">' + L.answer + esc(q.type === 'MC' ? q.answer + '. ' + q.options['ABCD'.indexOf(q.answer)] : q.answer) + '</div>') +
         (q.type === 'TREE' && ok === false ? '<div class="a">' + L.treeWrong + '</div>' : '') +
-        (q.explanation ? '<div class="x">' + esc(q.explanation) + '</div>' : '') + '</div>' +
+        (q.explanation ? '<div class="x">' + fmt(q.explanation) + '</div>' : '') + '</div>' +
         '<div class="qactions"><button class="cta" data-act="next">' + (i + 1 < n ? L.next + ' →' : '✦ ' + L.finish + ' ✦') + '</button></div>';
     } else {
       html += '<div class="qactions"><button class="skip" data-act="skip">' + L.skip + '</button>' +
