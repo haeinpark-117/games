@@ -571,3 +571,20 @@ body.wide{padding:22px 28px}
 .wauth .cta{width:calc(100% - 48px)}
 .wauth .cta{margin:20px 24px 0;width:calc(100% - 48px)}
 @media (max-width:1279px){.wland .wgrid{grid-template-rows:repeat(2,auto);flex:none}.wc.lc img{flex:none;height:clamp(64px,10vh,110px)}.wc.lc .n{font-size:14px}.wland .whead h1{font-size:34px}}
+/* ---------- hover: buildings come alive ---------- */
+.wc img,.wtile img{transition:transform .25s cubic-bezier(.3,1.6,.5,1),filter .25s;transform-origin:50% 100%}
+.wc:hover,.wc.lc:hover{transform:none}
+.wc:hover img,.wtile:hover img{animation:bldHop .9s cubic-bezier(.3,1.4,.5,1) infinite alternate}
+@keyframes bldHop{0%{transform:translateY(0) scale(1) rotate(0)}35%{transform:translateY(-10px) scale(1.06) rotate(-1.5deg)}70%{transform:translateY(-6px) scale(1.04) rotate(1.2deg)}100%{transform:translateY(-9px) scale(1.05) rotate(0)}}
+.wc.pal.locked:hover img,.wtile.locked:hover img{animation:bldShake .5s ease-in-out}
+@keyframes bldShake{0%,100%{transform:none}20%{transform:translateX(-4px) rotate(-1deg)}40%{transform:translateX(4px) rotate(1deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@media (prefers-reduced-motion:reduce){.wc:hover img,.wtile:hover img{animation:none;transform:translateY(-4px)}}
+/* ---------- Peace Palace: lavender stone instead of black ---------- */
+.wc.pal,.wtile.locked,.wtile[data-bld=peace]{background:linear-gradient(160deg,#EEE9FF 0%,#D9D1FB 100%)}
+.wc.pal .wt,.wtile.locked .wtx,.wtile[data-bld=peace] .wtx{background:#fff;color:var(--ink);border-color:#5B47C9}
+.wc.pal .n,.wtile[data-bld=peace] .wtx>b{color:#3F2FA6}
+.wc.pal .tp,.wc.pal .who,.wtile.locked .tp,.wtile.locked .st{color:#6B63A0}
+.wtile.locked .bs b{color:var(--ink)}
+.wc.pal .wbar i{background:#E2DCFA}.wc.pal .wbar i.on{background:var(--red)}
+.wc.pal.locked img,.wtile.locked img{filter:grayscale(.35) opacity(.8) drop-shadow(0 6px 6px rgba(63,47,166,.12))}
+.wc.pal.sel{box-shadow:inset 0 0 0 3px #3F2FA6}
