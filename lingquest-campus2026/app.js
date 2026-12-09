@@ -279,6 +279,7 @@
   /* ---------- wide screens: 2-row campus + side panel ---------- */
   var WIDE = window.matchMedia ? window.matchMedia('(min-width: 1080px)') : { matches: false };
   function isWide() { return !!WIDE.matches; }
+  var WIDE_S = /^(home|campus|building|ranking|quest|result)$/;
   function vCampusWide() {
     var L = t(), st = S.state, me = st.me.username, ko = S.lang === 'ko';
     var sel = S.building && B[S.building] ? S.building : ORDER[0];
@@ -310,12 +311,90 @@
     side += '<div class="wcard"><h3>' + (ko ? esc(st.me.section) + '분반 랭킹' : 'Section ' + esc(st.me.section) + ' ranking') + '</h3>' +
       (rows.length ? rows.map(function (r, i) { var m = r.username === me; return '<div class="wrk' + (m ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span>' + char(r.char, 22, m) + '<span class="u">@' + esc(r.username) + '</span><span class="s">' + r.held + (ko ? '곳' : ' held') + '</span></div>'; }).join('') : '<p class="dim">' + L.none + '</p>') +
       '<button class="wlink" data-go="ranking">' + (ko ? '전체 랭킹 보기 →' : 'Full ranking →') + '</button></div>';
-    var top = '<header class="wtop"><div class="wlogo">LINGQUEST CAMPUS<small>' + (ko ? '영어학개론 · 기말 복습' : 'Intro to English Linguistics · Final Review') + '</small></div><div class="sp"></div>' +
-      '<button class="wme" data-go="home">' + char(st.me.char, 30, true) + '<span><b>@' + esc(me) + '</b><small>' + (ko ? held + '곳 점령 · ' : held + ' held · ') + L.clearedOf(Math.min(cleared.length, need), need) + '</small></span></button>' +
-      '<button class="rb" data-act="lang" aria-label="language">' + (ko ? 'EN' : '한') + '</button>' +
-      '<button class="rb" data-go="ranking" aria-label="' + L.ranking + '">' + ic('trophy', 20) + '</button></header>';
+    var top = wTop();
     return top + '<div class="wbody"><section class="wmap"><div class="whead"><h1>' + L.pick + '</h1><p>' + (ko ? '최고 점수를 넘으면 그 건물을 차지합니다. 서로 다른 ' + need + '곳을 클리어하면 평화의전당이 열립니다.' : 'Beat the best score to claim a building. Clear ' + need + ' different buildings to open the Peace Palace.') + '</p></div>' +
       '<div class="wgrid">' + ORDER.concat('peace').map(cell).join('') + '</div></section><aside class="wside">' + side + '</aside></div>';
+  }
+
+  function wTop() {
+    var L = t(), st = S.state, me = st.me.username, ko = S.lang === 'ko', need = st.palaceNeed, cleared = st.cleared || [];
+    var held = ORDER.concat('peace').filter(function (id) { var b = bOf(id); return b.holder && b.holder.username === me; }).length;
+    var nav = [['home', ko ? '홈' : 'Home'], ['campus', ko ? '캠퍼스' : 'Campus'], ['ranking', ko ? '랭킹' : 'Ranking']].map(function (x) {
+      var on = S.screen === x[0] || (x[0] === 'campus' && S.screen === 'building');
+      return '<button data-go="' + x[0] + '" class="' + (on ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
+    return '<header class="wtop"><div class="wlogo">LINGQUEST CAMPUS<small>' + (ko ? '영어학개론 · 기말 복습' : 'Intro to English Linguistics · Final Review') + '</small></div>' +
+      '<nav class="wnav">' + nav + '</nav><div class="sp"></div>' +
+      '<button class="wme" data-go="home">' + char(st.me.char, 30, true) + '<span><b>@' + esc(me) + '</b><small>' + (ko ? held + '곳 점령 · ' : held + ' held · ') + L.clearedOf(Math.min(cleared.length, need), need) + '</small></span></button>' +
+      '<button class="rb" data-act="lang" aria-label="language">' + (ko ? 'EN' : '한') + '</button>' +
+      '<button class="rb" data-act="logout" aria-label="' + L.logout + '">' + ic('out', 20) + '</button></header>';
+  }
+  function wSecRank(n) {
+    var st = S.state, me = st.me.username, ko = S.lang === 'ko', L = t();
+    var rows = st.ranking.filter(function (r) { return r.section === st.me.section; }).slice(0, n);
+    return '<div class="wcard"><h3>' + (ko ? esc(st.me.section) + '분반 랭킹' : 'Section ' + esc(st.me.section) + ' ranking') + '</h3>' +
+      (rows.length ? rows.map(function (r, i) { var m = r.username === me; return '<div class="wrk' + (m ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span>' + char(r.char, 22, m) + '<span class="u">@' + esc(r.username) + '</span><span class="s">' + r.held + (ko ? '곳' : ' held') + '</span></div>'; }).join('') : '<p class="dim">' + L.none + '</p>') +
+      '<button class="wlink" data-go="ranking">' + (ko ? '전체 랭킹 보기 →' : 'Full ranking →') + '</button></div>';
+  }
+  function vHomeWide() {
+    var st = S.state, L = t(), me = st.me, ko = S.lang === 'ko', rr = myRankRow(), need = st.palaceNeed, cleared = st.cleared || [];
+    var nClr = Math.min(cleared.length, need);
+    var bar = Array.apply(null, Array(need)).map(function (_, i) { return '<i class="' + (i < nClr ? 'me' : '') + '"></i>'; }).join('');
+    var hero = '<svg width="290" height="270" viewBox="-150 -140 300 280" style="overflow:visible" class="pop">' +
+      sparkle(-96, -70, 1.5) + sparkle(-70, -34, .8) + sparkle(104, 52, 1.6) + sparkle(76, 92, .8) +
+      '<g transform="translate(-6 10) scale(1.75)">' + body(me.char, RED, 2.2) + face(true) + '</g>' +
+      '<g transform="translate(48 -58)">' + flagSvg(st.held > 0 ? RED : '#fff') + '</g></svg>';
+    var left = '<section class="wpanel whome"><div class="hero">' + hero + '</div><div class="name">@' + esc(me.username) + '</div>' +
+      '<div class="lvl">' + (ko ? esc(me.section) + '분반' : 'Section ' + esc(me.section)) + (rr ? ' · ' + L.rank(rr.rank) : '') + '</div>' +
+      '<div class="wstats"><div><b>' + st.held + '</b><small>' + L.heldN + '</small></div><div><b>' + (rr ? rr.total : 0) + '</b><small>' + (ko ? '총점' : 'Total') + '</small></div><div class="r"><b>' + (rr ? '#' + rr.rank : '—') + '</b><small>' + (ko ? '순위' : 'Rank') + '</small></div></div>' +
+      '<div class="prog"><div class="bar">' + bar + '</div><div class="lab"><span>' + L.clearedOf(nClr, need) + '</span><span>' + L.opens(need) + '</span></div></div>' +
+      '<button class="cta" data-go="campus">✦ ' + L.claimCta + ' ✦</button></section>';
+    var tiles = ORDER.concat('peace').map(function (id) {
+      var b = bOf(id), mine = b.holder && b.holder.username === me.username, done = cleared.indexOf(id) > -1, locked = id === 'peace' && !st.palaceUnlocked;
+      var stt = mine ? '⚑ ' + L.youHold : done ? '✓ ' + (ko ? '클리어' : 'Cleared') : locked ? (ko ? '잠김' : 'Locked') : (ko ? '도전 전' : 'Not yet');
+      return '<button class="wtile' + (mine ? ' mine' : '') + (done ? ' done' : '') + (locked ? ' locked' : '') + '" data-bld="' + id + '"' + (locked ? ' data-locked="1"' : '') + '><img src="img/' + id + '.webp" alt="">' +
+        '<div><b>' + bname(id) + '</b><span class="st">' + stt + '</span></div><div class="bs"><b>' + (b.myBest != null ? b.myBest : '—') + '</b><small>' + L.best + '</small></div></button>';
+    }).join('');
+    var mid = '<section class="wpanel wmine"><div class="whead"><h1>' + (ko ? '나의 캠퍼스' : 'My campus') + '</h1><p>' + (ko ? '건물마다 내 최고 점수와 클리어 여부입니다. 건물을 누르면 캠퍼스에서 바로 선택됩니다.' : 'Your best score and clear status for each building. Tap one to pick it on the campus.') + '</p></div><div class="wtiles">' + tiles + '</div></section>';
+    return wTop() + '<div class="wbody whb">' + left + mid + '<aside class="wside">' + wSecRank(8) + '</aside></div>';
+  }
+  function vRankingWide() {
+    var L = t(), st = S.state, me = st.me.username, f = S.rankFilter, ko = S.lang === 'ko';
+    var rows = st.ranking.filter(function (r) { return f === 'all' || r.section === f; });
+    var prev = null, rk = 0;
+    rows = rows.map(function (r, i) { if (!prev || r.held !== prev.held || r.total !== prev.total) rk = i + 1; prev = r; return Object.assign({}, r, { rank: rk }); });
+    var segs = [['all', L.all]].concat(SECTIONS.map(function (s) { return [s, ko ? s + '분반' : 'Section ' + s]; }))
+      .map(function (x) { return '<button data-rf="' + x[0] + '" class="' + (f === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
+    var podium = rows.slice(0, 3).map(function (r, i) {
+      var m = r.username === me;
+      return '<div class="wpod p' + (i + 1) + (m ? ' me' : '') + '"><span class="no">' + r.rank + '</span>' + char(r.char, 54, m) + '<b>@' + esc(r.username) + '</b><small>' + (ko ? esc(r.section) + '분반' : 'Section ' + esc(r.section)) + '</small><div class="hv"><b>' + r.held + '</b><small>' + (ko ? '곳 점령' : ' held') + ' · ' + r.total + ' ' + L.pts + '</small></div></div>';
+    }).join('');
+    var table = rows.length ? '<div class="wtable"><div class="th"><span>#</span><span>' + (ko ? '학생' : 'Student') + '</span><span>' + (ko ? '분반' : 'Section') + '</span><span>' + (ko ? '점령' : 'Held') + '</span><span>' + (ko ? '총점' : 'Total') + '</span></div>' +
+      rows.map(function (r) { var m = r.username === me; return '<div class="tr' + (m ? ' me' : '') + '"><span class="n">' + r.rank + '</span><span class="u">' + char(r.char, 26, m) + '<b>@' + esc(r.username) + (m ? ' · ' + L.you : '') + '</b></span><span>' + esc(r.section) + '</span><span class="h">' + r.held + '</span><span>' + r.total + '</span></div>'; }).join('') + '</div>'
+      : '<p class="empty">' + L.none + '</p>';
+    var rr = myRankRow(), myIdx = rows.filter(function (r) { return r.username === me; })[0];
+    var side = '<div class="wcard"><h3>' + (ko ? '내 순위' : 'My standing') + '</h3><div class="wmyrk">' + char(st.me.char, 44, true) + '<div><b>@' + esc(me) + '</b><small>' + (ko ? esc(st.me.section) + '분반' : 'Section ' + esc(st.me.section)) + '</small></div></div>' +
+      '<div class="kv"><span>' + (f === 'all' ? L.all : (ko ? f + '분반' : 'Section ' + f)) + '</span><b style="color:' + RED + '">' + (myIdx ? '#' + myIdx.rank : '—') + '</b></div>' +
+      '<div class="kv"><span>' + (ko ? '점령' : 'Held') + '</span><b>' + st.held + '</b></div><div class="kv"><span>' + (ko ? '총점' : 'Total') + '</span><b>' + (rr ? rr.total : 0) + '</b></div>' +
+      '<p class="wrule">' + L.rankSub + '</p><button class="cta" data-go="campus">✦ ' + L.claimCta + ' ✦</button></div>';
+    return wTop() + '<div class="wbody"><section class="wpanel wrank"><div class="whead wrow"><div><h1>' + L.ranking + '</h1><p>' + L.rankSub + '</p></div><button class="rb" data-act="refresh" aria-label="refresh">↻</button></div>' +
+      '<div class="seg rkseg">' + segs + '</div>' + (podium ? '<div class="wpods">' + podium + '</div>' : '') + table + '</section><aside class="wside">' + side + '</aside></div>';
+  }
+  function vQuestWide() {
+    var R = S.round, L = t(), ko = S.lang === 'ko', live = liveScore(), id = R.building;
+    var dots = R.questions.map(function (q, k) {
+      var r = R.responses[k], c = r === undefined ? (k === R.i ? 'cur' : '') : (isRight(q, r) === null ? 'none' : isRight(q, r) ? 'ok' : 'wrong');
+      return '<i class="' + c + '" title="' + (k + 1) + '">' + (k + 1) + '</i>'; }).join('');
+    var side = '<div class="wcard wsel"><img src="img/' + id + '.webp" alt=""><div class="nm">' + bname(id) + '</div><div class="tp">' + B[id].topic + '</div>' +
+      '<div class="kv"><span>' + L.score + '</span><b>' + live.score + '</b></div>' +
+      '<div class="kv"><span>' + L.correctN + '</span><b>' + live.correct + ' <small class="of">/ ' + R.minCorrect + (ko ? ' 필요' : ' needed') + '</small></b></div>' +
+      '<div class="kv"><span>' + (ko ? '연속 정답' : 'Streak') + '</span><b' + (live.streak >= 2 ? ' style="color:' + RED + '"' : '') + '>' + live.streak + '</b></div></div>' +
+      '<div class="wcard"><h3>' + (ko ? '문항' : 'Questions') + '</h3><div class="wqdots">' + dots + '</div><p class="wrule">' + L.rules(S.state.rules) + '</p></div>';
+    return '<div class="wbody"><section class="wpanel wquest">' + vQuest() + '</section><aside class="wside">' + side + '</aside></div>';
+  }
+  function vResultWide() {
+    var html = vResult();
+    var k = html.indexOf('<div class="hero"');
+    return wTop() + '<div class="wbody wres"><section class="wpanel wresult">' + html.slice(k) + '</section><aside class="wside">' + wSecRank(8) + '</aside></div>';
   }
 
   function vBuilding() {
@@ -387,9 +466,9 @@
     return R.trees[R.i];
   }
   function drawTree(words, spanList, opts) {
-    var L = layoutSpans(words, spanList), H = 44;
-    var avail = Math.min(window.innerWidth || 390, 430) - 20;
-    var sc = Math.min(1, avail / L.total), width = Math.max(L.total * sc, 260), off = (width - L.total * sc) / 2;
+    var big = isWide() && S.screen === 'quest', L = layoutSpans(words, spanList), H = big ? 54 : 44;
+    var avail = (big ? 860 : Math.min(window.innerWidth || 390, 430)) - 20;
+    var sc = Math.min(big ? 1.3 : 1, avail / L.total), width = Math.max(L.total * sc, 260), off = (width - L.total * sc) / 2;
     var X = function (x) { return off + x * sc; }, Y = function (d) { return 18 + d * H; };
     var leafY = Y(Math.max(L.depth, 1)), height = leafY + 22;
     var lines = '';
@@ -541,15 +620,15 @@
     var s = S.screen, L = t(), html;
     if (s === 'boot') html = loader(L.loading);
     else if (s === 'auth') html = vAuth();
+    else if (WIDE_S.test(s) && isWide()) html = s === 'home' ? vHomeWide() : s === 'ranking' ? vRankingWide() : s === 'quest' ? vQuestWide() : s === 'result' ? vResultWide() : vCampusWide();
     else if (s === 'home') html = vHome();
-    else if ((s === 'campus' || s === 'building') && isWide()) html = vCampusWide();
     else if (s === 'campus') html = vCampus();
     else if (s === 'building') html = vBuilding();
     else if (s === 'quest') html = vQuest();
     else if (s === 'saving') html = loader(L.saving);
     else if (s === 'result') html = vResult();
     else if (s === 'ranking') html = vRanking();
-    var wide = (s === 'campus' || s === 'building') && isWide();
+    var wide = WIDE_S.test(s) && isWide();
     app.className = 'app' + (wide ? ' wide' : '') + (/^(auth|quest|saving|boot|result)$/.test(s) || wide ? ' nodock' : '');
     document.body.classList.toggle('wide', wide);
     app.innerHTML = html;
