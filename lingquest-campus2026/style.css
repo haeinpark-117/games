@@ -215,7 +215,7 @@ html[lang=ko] .name.rt{word-break:keep-all}
 .demo-modal .card{border-radius:28px;max-width:400px;margin:0 12px;padding:18px 0 20px;max-height:94vh;overflow:auto}
 .demo-modal video{display:block;width:100%;max-width:340px;margin:10px auto 0;border:2px solid var(--ink);border-radius:18px}
 .demo-cap{font-size:13.5px!important;padding:0 22px!important;line-height:1.5}
-.hl{text-decoration:none;color:var(--red);border-bottom:3px solid var(--red);padding:0 1px}
+.hl{text-decoration:none;color:var(--red)}
 
 /* landing: building strip (phone) */
 .strip{overflow:hidden;margin:12px 0 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
@@ -261,3 +261,4 @@ html[lang=ko] .showcase h1{letter-spacing:-2px;font-size:52px;line-height:1.08}
 .sc-steps small{display:block;font-weight:700;font-size:11px;color:var(--muted);line-height:1.4;margin-top:2px}
 @media (prefers-reduced-motion:reduce){.sc-b .fl{animation:none;color:var(--red)}}
 .it .t b .ck{color:var(--red);font-size:12px;font-weight:900}
+.kt{color:var(--red);font-weight:inherit}

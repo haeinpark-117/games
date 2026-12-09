@@ -143,6 +143,21 @@
   }
   // question text markup: __word__ = the word the question is about (red underline)
   function fmt(s) { return esc(s).replace(/(^|[^_])__([^_]+?)__(?!_)/g, '$1<u class="hl">$2</u>'); }
+  /* key terms in question stems → red (not inside quoted examples or __target__ marks) */
+  var TERMS = ['neologism','borrowing','calque','loan translation','loan-translation','compounding','compound','blending','blend','clipping','hypocorism','backformation','back-formation','conversion','category change','functional shift','coinage','eponym','acronym','derivation','prefix','suffix','infix','infixing','affix','phonetic symbolism','sound symbolism','Bouba-Kiki effect','lexicon','morpheme','free morpheme','bound morpheme','bound stem','bound root','lexical morpheme','functional morpheme','derivational','inflectional','allomorph','allophone','zero-morph','internal modification','assimilation','complete assimilation','voicing assimilation','epenthesis','sibilant','reduplication','open class','closed class','underlying form','diachronic','synchronic','cognate','cognate set','proto-language','proto-form','majority principle','metathesis','prothesis','sound loss','narrowing','broadening','shift in meaning','semantic change','Great Vowel Shift','Indo-European','double negation','double negative','loss of inflections','prescriptive','descriptive','prescriptivism','prescriptivist','descriptivist','split infinitive','dialect','standard variety','prestige dialect','reference grammar','grammaticality judgment','corpus','generative grammar','generative','constituent','constituency test','pro-form','phrase structure rule','determiner','quantifier','demonstrative','structurally ambiguous','structural ambiguity','daughter','lexical head','word order','neurolinguistics','lateralization','localization','dichotic listening','right-ear advantage','left-ear advantage',"Broca's area","Wernicke's area",'arcuate fasciculus','motor cortex','aphasia',"Broca's aphasia","Wernicke's aphasia",'conduction aphasia','anomia','slip of the tongue','slips of the tongue','slip of the ear','tip of the tongue','tip-of-the-tongue','malapropism','perseveration','critical period','child-directed speech','parentese','motherese','cooing','babbling','canonical babbling','reduplicated babbling','variegated babbling','conversational babbling','holophrastic','one-word stage','two-word stage','telegraphic speech','telegraphic','overgeneralization','overextension','U-shaped learning','social gating','statistical learning','vocabulary spurt','citizens of the world','lateralized'];
+  var TERM_RE = new RegExp('(^|[^A-Za-z\\-])(' + TERMS.slice().sort(function (a, b) { return b.length - a.length; }).map(function (t) { return t.replace(/[.*+?^${}()|[\]\\']/g, function (c) { return c === "'" ? "(?:'|&#39;|’)" : '\\' + c; }); }).join('|') + ')((?:e?s)?)(?![A-Za-z])', 'gi');
+  var ABBR_RE = /(^|[^A-Za-z])(NP|VP|PP)s?(?![A-Za-z])/g;
+  function termHi(h) { return h.replace(TERM_RE, '$1<b class="kt">$2$3</b>').replace(ABBR_RE, function (m, a, t) { return a + '<b class="kt">' + m.slice(a.length) + '</b>'; }); }
+  function fmtQ(s) {
+    var out = '', str = String(s == null ? '' : s), re = /(^|[^_])__([^_]+?)__(?!_)|"[^"]*"|“[^”]*”/g, last = 0, m;
+    while ((m = re.exec(str))) {
+      var start = m.index + (m[1] ? m[1].length : 0);
+      out += termHi(esc(str.slice(last, start)));
+      out += m[2] != null ? '<u class="hl">' + esc(m[2]) + '</u>' : fmt(m[0]);
+      last = re.lastIndex;
+    }
+    return out + termHi(esc(str.slice(last)));
+  }
   function plain(s) { return String(s == null ? '' : s).replace(/(^|[^_])__([^_]+?)__(?!_)/g, '$1$2'); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -398,7 +413,7 @@
     var html = '<div class="qh"><button class="rb" data-act="quit" aria-label="quit">' + ic('x', 20) + '</button><div class="qbar"><i style="width:' + pct + '%"></i></div><span class="qn">' + (i + 1) + '/' + n + '</span></div>' +
       '<div class="qmeta"><span>' + (q.type === 'MC' ? 'MC +' + R.points.MC : (q.type === 'TREE' ? 'TREE +' : 'SA +') + R.points.SA) + '</span><span class="pts">' + live.correct + '/' + R.minCorrect + ' ✓ · ' + live.score + ' ' + L.pts +
       (live.streak >= 2 ? ' · <span class="streak">' + L.streak(live.streak) + '</span>' : '') + '</span></div>' +
-      '<div class="qq">' + fmt(q.q) + '</div>';
+      '<div class="qq">' + fmtQ(q.q) + '</div>';
     var r = R.responses[i], ok = done ? isRight(q, r) : null;
     if (q.type === 'MC') {
       html += '<div class="opts">' + q.options.map(function (o, k) {
