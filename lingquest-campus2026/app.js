@@ -352,10 +352,10 @@
       var b = bOf(id), mine = b.holder && b.holder.username === me.username, done = cleared.indexOf(id) > -1, locked = id === 'peace' && !st.palaceUnlocked;
       var stt = mine ? '⚑ ' + L.youHold : done ? '✓ ' + (ko ? '클리어' : 'Cleared') : locked ? (ko ? '잠김' : 'Locked') : (ko ? '도전 전' : 'Not yet');
       return '<button class="wtile' + (mine ? ' mine' : '') + (done ? ' done' : '') + (locked ? ' locked' : '') + '" data-bld="' + id + '"' + (locked ? ' data-locked="1"' : '') + '><img src="img/' + id + '.webp" alt="">' +
-        '<div><b>' + bname(id) + '</b><span class="st">' + stt + '</span></div><div class="bs"><b>' + (b.myBest != null ? b.myBest : '—') + '</b><small>' + L.best + '</small></div></button>';
+        '<div class="wtx"><b>' + bname(id) + '</b><span class="tp">' + B[id].topic + '</span><div class="wrw"><span class="st">' + stt + '</span><span class="bs"><small>' + L.best + '</small> <b>' + (b.myBest != null ? b.myBest : '—') + '</b></span></div></div></button>';
     }).join('');
     var mid = '<section class="wpanel wmine"><div class="whead"><h1>' + (ko ? '나의 캠퍼스' : 'My campus') + '</h1><p>' + (ko ? '건물마다 내 최고 점수와 클리어 여부입니다. 건물을 누르면 캠퍼스에서 바로 선택됩니다.' : 'Your best score and clear status for each building. Tap one to pick it on the campus.') + '</p></div><div class="wtiles">' + tiles + '</div></section>';
-    return wTop() + '<div class="wbody whb">' + left + mid + '<aside class="wside">' + wSecRank(8) + '</aside></div>';
+    return wTop() + '<div class="wbody whb">' + left + mid + '</div>';
   }
   function vRankingWide() {
     var L = t(), st = S.state, me = st.me.username, f = S.rankFilter, ko = S.lang === 'ko';
