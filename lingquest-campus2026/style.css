@@ -216,3 +216,47 @@ html[lang=ko] .name.rt{word-break:keep-all}
 .demo-modal video{display:block;width:100%;max-width:340px;margin:10px auto 0;border:2px solid var(--ink);border-radius:18px}
 .demo-cap{font-size:13.5px!important;padding:0 22px!important;line-height:1.5}
 .hl{text-decoration:none;color:var(--red);border-bottom:3px solid var(--red);padding:0 1px}
+
+/* landing: building strip (phone) */
+.strip{overflow:hidden;margin:12px 0 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.strip .trk{display:flex;width:max-content;animation:marq 28s linear infinite}
+.strip span{position:relative;flex-shrink:0;width:104px;margin-right:6px;padding-top:12px}
+.strip img{width:100%;height:62px;object-fit:contain;display:block}
+.strip .fl{position:absolute;right:4px;top:0;width:18px;height:24px;color:#fff;animation:claim 8.8s infinite}
+@keyframes marq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.strip .trk{animation:none}.strip .fl{animation:none;color:var(--red)}}
+.strip-cap{text-align:center;font-weight:800;font-size:12px;color:var(--muted);margin-top:6px;letter-spacing:-.1px}
+
+/* landing: showcase panel (wide screens only) */
+.showcase{display:none}
+@media (min-width:1080px){
+  body.landing{display:flex;justify-content:center;align-items:flex-start;gap:56px;padding:28px 32px}
+  body.landing .app{margin:0;flex:0 0 430px}
+  body.landing .strip,body.landing .strip-cap{display:none}
+  body.landing .showcase{display:block;flex:0 1 600px;min-width:0;position:sticky;top:28px;min-height:calc(100dvh - 56px);display:flex;align-items:center}
+}
+.sc-in{width:100%;padding:8px 0 24px}
+.sc-k{font-weight:900;font-size:12px;letter-spacing:1.8px;text-transform:uppercase;color:var(--red)}
+html[lang=ko] .sc-k{letter-spacing:.4px;font-size:13px}
+.showcase h1{font-weight:900;font-size:64px;line-height:.98;letter-spacing:-3px;margin:12px 0 14px}
+html[lang=ko] .showcase h1{letter-spacing:-2px;font-size:58px;line-height:1.08}
+.showcase p{font-weight:700;font-size:15px;line-height:1.55;color:#444;max-width:520px}
+.sc-map{margin-top:24px;background:var(--paper);border:2.5px solid var(--ink);border-radius:28px;padding:16px 16px 14px}
+.sc-peace{display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:18px;padding:8px 16px 8px 8px}
+.sc-peace img{width:86px;height:62px;object-fit:contain;background:#fff;border-radius:12px;padding:2px}
+.sc-peace b{display:block;font-weight:900;font-size:15px;letter-spacing:-.3px}
+.sc-peace small{display:flex;align-items:center;gap:5px;font-weight:800;font-size:11.5px;color:#bbb;margin-top:3px}
+.sc-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;margin-top:14px}
+.sc-grid .sc-b{flex:0 0 calc(25% - 7.5px)}
+.sc-b{position:relative;text-align:center;padding-top:6px}
+.sc-b img{width:100%;height:68px;object-fit:contain;display:block}
+.sc-b b{display:block;font-weight:900;font-size:12.5px;letter-spacing:-.3px;margin-top:4px;line-height:1.2}
+.sc-b small{display:block;font-weight:700;font-size:10.5px;color:var(--muted);line-height:1.25;margin-top:1px}
+.sc-b .fl{position:absolute;right:6%;top:-8px;color:#fff;animation:claim 8.8s infinite}
+@keyframes claim{0%,8%{color:#fff;transform:none}12%{color:var(--red);transform:translateY(-3px)}16%,60%{color:var(--red);transform:none}66%,100%{color:#fff}}
+.sc-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.sc-steps li{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:12px}
+.sc-steps span{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center}
+.sc-steps b{display:block;font-weight:900;font-size:13px;letter-spacing:-.2px}
+.sc-steps small{display:block;font-weight:700;font-size:11px;color:var(--muted);line-height:1.4;margin-top:2px}
+@media (prefers-reduced-motion:reduce){.sc-b .fl{animation:none;color:var(--red)}}

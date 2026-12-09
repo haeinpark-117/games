@@ -179,6 +179,7 @@
     var sec = SECTIONS.map(function (s) { return '<button type="button" data-sec="' + s + '" class="' + (a.section === s ? 'on' : '') + '">' + s + '</button>'; }).join('');
     return hdr(blank(), 'LingQuest Campus', L.sub, blank()) +
       '<div class="seg lang"><button data-lang="en" class="' + (S.lang === 'en' ? 'on' : '') + '">English</button><button data-lang="ko" class="' + (S.lang === 'ko' ? 'on' : '') + '">한국어</button></div>' +
+      authStrip() +
       '<form id="authf" autocomplete="on">' +
       '<div class="ttl center" style="padding-top:18px">' + (signup ? L.create : L.welcome) + '</div>' +
       (signup ? '<div class="picks">' + picks + '</div>' : '') +
@@ -189,6 +190,33 @@
       '<button class="cta" type="submit">✦ ' + (signup ? L.start : L.login) + ' ✦</button>' +
       '</form>' +
       '<button class="link" data-mode="' + (signup ? 'login' : 'signup') + '">' + (signup ? L.haveAcc + ' <b>' + L.login + '</b>' : L.noAcc + ' <b>' + L.signup + '</b>') + '</button>';
+  }
+
+  /* ---------- landing showcase (desktop) + strip (phone) ---------- */
+  var SHOW = {
+    en: { kick: 'Intro to English Linguistics · Final Review', h: 'Claim the<br>campus.', p: 'Every building is a topic. Beat the best score and the building is yours. Hold 4 at once to open the Grand Peace Palace.',
+      steps: [['Pick a building', 'Each one is a chapter: syntax, morphology, acquisition…'], ['Clear the round', '20 questions. Get 14 or more right.'], ['Take it', 'Score higher than the holder and plant your flag.']],
+      lock: 'Hold 4 to unlock', strip: 'Beat the best score. Take the building.' },
+    ko: { kick: '영어학개론 · 기말 복습', h: '캠퍼스를<br>점령하라.', p: '건물마다 시험 범위의 한 주제가 걸려 있습니다. 최고 점수를 넘으면 그 건물은 내 것. 4개를 동시에 점령하면 평화의전당이 열립니다.',
+      steps: [['건물 고르기', '건물마다 한 단원: 통사론, 형태론, 언어습득…'], ['라운드 클리어', '20문제 중 14문제 이상 정답'], ['점령', '현재 점령자보다 높은 점수면 깃발을 꽂습니다.']],
+      lock: '4개 점령 시 개방', strip: '최고 점수를 넘고, 건물을 차지하세요.' }
+  };
+  function miniFlag(i) {
+    return '<svg class="fl" style="animation-delay:' + (i * 1.1) + 's" width="26" height="34" viewBox="-4 -32 48 82" aria-hidden="true">' + flagSvg('currentColor') + '</svg>';
+  }
+  function vShowcase() {
+    var X = SHOW[S.lang];
+    var cards = ORDER.map(function (id, i) {
+      return '<div class="sc-b">' + miniFlag(i) + '<img src="img/' + id + '.webp" alt=""><b>' + bname(id) + '</b><small>' + B[id].topic + '</small></div>';
+    }).join('');
+    var steps = X.steps.map(function (st, i) { return '<li><span>' + (i + 1) + '</span><div><b>' + st[0] + '</b><small>' + st[1] + '</small></div></li>'; }).join('');
+    return '<div class="sc-in"><div class="sc-k">' + X.kick + '</div><h1>' + X.h + '</h1><p>' + X.p + '</p>' +
+      '<div class="sc-map"><div class="sc-peace"><img src="img/peace.webp" alt=""><div><b>' + bname('peace') + '</b><small>' + ic('lock', 13) + ' ' + X.lock + '</small></div></div>' +
+      '<div class="sc-grid">' + cards + '</div></div><ol class="sc-steps">' + steps + '</ol></div>';
+  }
+  function authStrip() {
+    var one = ORDER.concat('peace').map(function (id, i) { return '<span>' + (id === 'peace' ? '' : miniFlag(i)) + '<img src="img/' + id + '.webp" alt=""></span>'; }).join('');
+    return '<div class="strip"><div class="trk">' + one + one + '</div></div><div class="strip-cap">' + SHOW[S.lang].strip + '</div>';
   }
 
   function vHome() {
@@ -465,6 +493,8 @@
     else if (s === 'ranking') html = vRanking();
     app.className = 'app' + (/^(auth|quest|saving|boot|result)$/.test(s) ? ' nodock' : '');
     app.innerHTML = html;
+    document.body.classList.toggle('landing', s === 'auth');
+    var sc = document.getElementById('showcase'); if (sc) sc.innerHTML = s === 'auth' ? vShowcase() : '';
     if (s === 'quest') { var inp = document.getElementById('sa'); if (inp && !inp.disabled) inp.focus({ preventScroll: true }); }
   }
 
