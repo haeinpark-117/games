@@ -663,3 +663,23 @@ body.wide{padding:22px 28px}
 .pd.p1 .blk{min-height:132px}.pd.p2 .blk{min-height:104px}.pd.p3 .blk{min-height:84px}
 .pd .no{font-size:26px}.pd.p1 .no{font-size:32px}
 .pd .who{margin-bottom:8px}
+/* ---------- unified palette: ink · white · warm gray · red only ---------- */
+.pd.p1 .blk{background:var(--red);color:#fff;border-color:var(--ink)}
+.pd.p1 .no{color:#fff}
+.pd.p2 .blk,.pd.p3 .blk{background:#F7F6F2;color:var(--ink)}
+.pd.p1 .th img{background:#fff}
+.pd.me .blk{box-shadow:inset 0 0 0 3px var(--red)}
+.pd.p1.me .blk{box-shadow:inset 0 0 0 3px #fff}
+.rr .n em{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-size:14px;font-weight:900;border:2.5px solid var(--ink)}
+.rr .n em.m1{background:var(--red);border-color:var(--red);color:#fff}
+.rr .n em.m2{background:var(--ink);color:#fff}
+.rr .n em.m3{background:#fff;color:var(--ink)}
+/* Peace Palace: red tint instead of lavender */
+.wc.pal,.wtile.locked,.wtile[data-bld=peace]{background:var(--red-soft)}
+.wc.pal .wt,.wtile.locked .wtx,.wtile[data-bld=peace] .wtx{background:#fff;color:var(--ink);border-color:var(--red)}
+.wc.pal .n,.wtile[data-bld=peace] .wtx>b{color:var(--red)}
+.wc.pal .tp,.wc.pal .who,.wtile.locked .tp,.wtile.locked .st{color:#8a6a70}
+.wc.pal .wbar i{background:#F6D3D9}.wc.pal .wbar i.on{background:var(--red)}
+.wc.pal.locked img,.wtile.locked img{filter:grayscale(.6) opacity(.75)}
+.wc.pal.sel{box-shadow:inset 0 0 0 3px var(--red)}
+.wc.pal .wt,.wtile.locked .wtx,.wtile[data-bld=peace] .wtx{border-color:var(--ink)}

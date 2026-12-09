@@ -379,7 +379,7 @@
     var secName = function (x) { return ko ? esc(x) + '분반' : 'Section ' + esc(x); };
     var segs = [['all', L.all]].concat(SECTIONS.map(function (x) { return [x, secName(x)]; }))
       .map(function (x) { return '<button data-rf="' + x[0] + '" class="' + (f === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
-    var crown = '<svg class="crown" width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 24 L6 6 L14 15 L20 2 L26 15 L34 6 L37 24 Z" fill="#FFC83D" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="2.5" r="2.5" fill="' + RED + '" stroke="' + INK + '" stroke-width="1.6"/></svg>';
+    var crown = '<svg class="crown" width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 24 L6 6 L14 15 L20 2 L26 15 L34 6 L37 24 Z" fill="' + RED + '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="2.5" r="2.5" fill="#fff" stroke="' + INK + '" stroke-width="1.6"/></svg>';
     function thumbs(u, n) {
       var ids = own[u] || [];
       if (!ids.length) return '<span class="nob">' + (ko ? '아직 없음' : 'none yet') + '</span>';
@@ -396,7 +396,7 @@
     var medal = ['🥇', '🥈', '🥉'];
     var list = rows.length ? rows.map(function (r, i) {
       var m = r.username === me;
-      return '<div class="rr' + (m ? ' me' : '') + (r.rank <= 3 ? ' top' : '') + '" style="animation-delay:' + Math.min(i, 12) * 40 + 'ms"><span class="n">' + (r.rank <= 3 ? '<em>' + medal[r.rank - 1] + '</em>' : r.rank) + '</span>' +
+      return '<div class="rr' + (m ? ' me' : '') + (r.rank <= 3 ? ' top' : '') + '" style="animation-delay:' + Math.min(i, 12) * 40 + 'ms"><span class="n">' + (r.rank <= 3 ? '<em class="m' + r.rank + '">' + r.rank + '</em>' : r.rank) + '</span>' +
         '<span class="u">' + char(r.char, 32, m) + '<span><b>@' + esc(r.username) + (m ? ' <i class="you">' + L.you + '</i>' : '') + '</b><small>' + secName(r.section) + '</small></span></span>' +
         '<span class="bl">' + thumbs(r.username, 5) + '</span>' +
         '<span class="sc"><span class="bar"><i style="width:' + Math.round(r.total / maxT * 100) + '%"></i></span><b>' + r.total + '</b></span>' +
