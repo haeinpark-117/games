@@ -683,3 +683,9 @@ body.wide{padding:22px 28px}
 .wc.pal.locked img,.wtile.locked img{filter:grayscale(.6) opacity(.75)}
 .wc.pal.sel{box-shadow:inset 0 0 0 3px var(--red)}
 .wc.pal .wt,.wtile.locked .wtx,.wtile[data-bld=peace] .wtx{border-color:var(--ink)}
+/* phone: Peace Palace row matches web (red tint, red name) */
+.it.final,.it.final.mine{background:var(--red-soft);color:var(--ink)}
+.it.final .t b{color:var(--red)}
+.it.final .t em{color:var(--ink)}
+.it.final .t span,.it.final .s small{color:#8a6a70}
+.it.final:not(.open) img{filter:grayscale(.6) opacity(.75)}
