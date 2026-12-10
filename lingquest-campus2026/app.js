@@ -107,6 +107,19 @@
   }
   function ptNeed() { return ((S.state && S.state.palaceTotal) || 0).toLocaleString('en-US'); }
   function ptMine() { return ((S.state && S.state.myTotal) || 0).toLocaleString('en-US'); }
+  /* two-condition progress toward the Peace Palace: clears (segments) + total (fill) */
+  function palaceProg() {
+    var st = S.state, ko = S.lang === 'ko', need = st.palaceNeed, n = Math.min((st.cleared || []).length, need);
+    var tot = st.myTotal || 0, goal = st.palaceTotal || 1, gap = Math.max(0, goal - tot), pct = Math.min(100, Math.round(tot / goal * 100));
+    var seg = Array.apply(null, Array(need)).map(function (_, i) { return '<i class="' + (i < n ? 'me' : '') + '"></i>'; }).join('');
+    var ok = '<em class="ok">✓ ' + (ko ? '달성' : 'done') + '</em>';
+    var r1 = n >= need ? ok : (ko ? (need - n) + '곳 남음' : (need - n) + ' to go');
+    var r2 = gap === 0 ? ok : (ko ? gap.toLocaleString('en-US') + '점 남음' : gap.toLocaleString('en-US') + ' to go');
+    var head = st.palaceUnlocked ? (ko ? '✦ 평화의전당 개방 ✦' : '✦ Peace Palace unlocked ✦') : (ko ? '평화의전당 개방 조건 · 둘 다 충족' : 'To unlock the Peace Palace · both needed');
+    return '<div class="prog"><div class="phd' + (st.palaceUnlocked ? ' on' : '') + '">' + head + '</div>' +
+      '<div class="bar">' + seg + '</div><div class="lab"><span>' + (ko ? '① 서로 다른 건물 클리어 ' : '① Buildings cleared ') + n + ' / ' + need + '</span><span>' + r1 + '</span></div>' +
+      '<div class="tbar"><i style="width:' + pct + '%"></i></div><div class="lab"><span>' + (ko ? '② 총점 ' : '② Total ') + ptMine() + ' / ' + ptNeed() + '</span><span>' + r2 + '</span></div></div>';
+  }
   function errText(e) { var m = (e && e.message) || 'SERVER_ERROR'; return t().errors[m] || t().errors.SERVER_ERROR; }
 
   /* ---------- svg bits ---------- */
@@ -222,12 +235,12 @@
 
   /* ---------- landing showcase (desktop) + strip (phone) ---------- */
   var SHOW = {
-    en: { kick: 'Intro to English Linguistics · Final Review', h: 'Conquer the final<br>on a campus tour!', p: 'Every building on campus holds a mission tied to the exam. Complete the missions one by one, clear 4 buildings, and take on the Grand Peace Palace!',
+    en: { kick: 'Intro to English Linguistics · Final Review', h: 'Conquer the final<br>on a campus tour!', p: 'Every building on campus holds a mission tied to the exam. Complete the missions one by one, clear 4 different buildings, and push your total past 10,000 to open the Grand Peace Palace!',
       steps: [['Pick a building', 'Each one is a chapter: syntax, morphology, acquisition, and more.'], ['Clear the round', '20 questions. Get 14 or more right.'], ['Take it', 'Beat the holder (or win the tie-break duel) and plant your flag.']],
-      lock: 'Clear 4 + total 10,000 to unlock', strip: 'Beat the best score. Take the building.' },
-    ko: { kick: '영어학개론 · 기말 복습', h: '캠퍼스 투어로<br>기말고사 정복하기!', p: '캠퍼스 곳곳의 건물마다 시험 범위와 관련된 미션이 기다리고 있습니다. 미션을 하나씩 완료해 4개 건물을 클리어하고, 평화의전당까지 도전해 보세요!',
+      lock: 'Clear 4 + 10,000 pts', strip: 'Beat the best score. Take the building.' },
+    ko: { kick: '영어학개론 · 기말 복습', h: '캠퍼스 투어로<br>기말고사 정복하기!', p: '캠퍼스 곳곳의 건물마다 시험 범위와 관련된 미션이 기다리고 있습니다. 미션을 하나씩 완료해 서로 다른 4개 건물을 클리어하고, 총점 10,000점을 넘기면 평화의전당이 열립니다!',
       steps: [['건물 고르기', '건물마다 한 단원: 통사론, 형태론, 언어습득 등'], ['라운드 클리어', '20문제 중 14문제 이상 정답'], ['점령', '지금 주인보다 높으면 점령, 같으면 연장전에서 이기면 점령합니다.']],
-      lock: '4곳 클리어 + 총점 10,000점 시 개방', strip: '최고 점수를 깨고 건물을 차지하세요.' }
+      lock: '4곳 클리어 + 10,000점', strip: '최고 점수를 깨고 건물을 차지하세요.' }
   };
   function miniFlag(i) {
     return '<svg class="fl" style="animation-delay:' + (i * 1.1) + 's" width="26" height="34" viewBox="-4 -32 48 82" aria-hidden="true">' + flagSvg('currentColor') + '</svg>';
@@ -259,8 +272,8 @@
       (S.lang === 'en' ? 'Section ' : '') + esc(me.section) + (S.lang === 'ko' ? '분반' : '') + (rr ? ' · ' + L.rank(rr.rank) : ''),
       '<button class="rb" data-act="logout" aria-label="' + L.logout + '">' + ic('out', 20) + '</button>') +
       '<div class="hero">' + hero + '</div>' +
-      '<div class="name">@' + esc(me.username) + '</div><div class="lvl">' + L.held(st.held) + (rr ? ' · ' + rr.total + ' ' + L.pts : '') + '</div>' +
-      '<div class="prog"><div class="bar">' + bar + '</div><div class="lab"><span>' + L.clearedOf(nClr, st.palaceNeed) + ' · ' + L.totalOf() + '</span><span>' + L.opens(st.palaceNeed) + '</span></div></div>' +
+      '<div class="name">@' + esc(me.username) + '</div><div class="lvl">' + L.held(st.held) + (rr ? ' · ' + (S.lang === 'ko' ? '총점 ' + Number(rr.total).toLocaleString('en-US') : Number(rr.total).toLocaleString('en-US') + ' ' + L.pts) : '') + '</div>' +
+      palaceProg() +
       '<button class="cta" data-go="campus">✦ ' + L.claimCta + ' ✦</button>' + dock('home');
   }
 
@@ -360,8 +373,8 @@
       '<g transform="translate(48 -58)">' + flagSvg(st.held > 0 ? RED : '#fff') + '</g></svg>';
     var left = '<section class="wpanel whome"><div class="hero">' + hero + '</div><div class="name">@' + esc(me.username) + '</div>' +
       '<div class="lvl">' + (ko ? esc(me.section) + '분반' : 'Section ' + esc(me.section)) + (rr ? ' · ' + L.rank(rr.rank) : '') + '</div>' +
-      '<div class="wstats"><div><b>' + st.held + '</b><small>' + L.heldN + '</small></div><div><b>' + (rr ? rr.total : 0) + '</b><small>' + (ko ? '총점' : 'Total') + '</small></div><div class="r"><b>' + (rr ? '#' + rr.rank : '—') + '</b><small>' + (ko ? '순위' : 'Rank') + '</small></div></div>' +
-      '<div class="prog"><div class="bar">' + bar + '</div><div class="lab"><span>' + L.clearedOf(nClr, need) + ' · ' + L.totalOf() + '</span><span>' + L.opens(need) + '</span></div></div>' +
+      '<div class="wstats"><div><b>' + st.held + '</b><small>' + L.heldN + '</small></div><div><b>' + (rr ? Number(rr.total).toLocaleString('en-US') : 0) + '</b><small>' + (ko ? '총점' : 'Total') + '</small></div><div class="r"><b>' + (rr ? '#' + rr.rank : '—') + '</b><small>' + (ko ? '순위' : 'Rank') + '</small></div></div>' +
+      palaceProg() +
       '<button class="cta" data-go="campus">✦ ' + L.claimCta + ' ✦</button></section>';
     var tiles = ORDER.concat('peace').map(function (id) {
       var b = bOf(id), mine = b.holder && b.holder.username === me.username, done = cleared.indexOf(id) > -1, locked = id === 'peace' && !st.palaceUnlocked;
