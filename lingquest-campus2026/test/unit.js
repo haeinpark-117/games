@@ -19,9 +19,22 @@ function play(tok, bld, mode) {
 }
 let r1 = play(b.token, 'main', 'half'); console.log('half', r1.score, r1.claimed); assert.equal(r1.score, 5 * 0 + r1.score);
 let r2 = play(a.token, 'main', 'perfect'); console.log('perfect', r2.score, r2.claimed, r2.prevHolder); assert.equal(r2.score, 1860); assert(r2.claimed);
-let r3 = play(b.token, 'main', 'perfect'); console.log('tie', r3.score, r3.claimed, r3.toBeat); assert(r3.claimed); // tie goes to the challenger
-let r3b = play(a.token, 'main', 'perfect'); console.log('re-take', r3b.claimed); assert(r3b.claimed); // and can be taken back by matching again
-let r3c = play(b.token, 'main', 'half'); assert(!r3c.claimed); // a lower score never takes it
+let r3 = play(b.token, 'main', 'perfect'); console.log('tie', r3.score, r3.claimed, r3.duelOpen); assert(!r3.claimed && r3.duelOpen); // a tie opens a duel, it does not take the building
+assert.equal(call({ action: 'start', token: a.token, building: 'main', duel: true }).error, 'NO_DUEL');   // the holder cannot duel
+const duel = (tok, how) => { const s = call({ action: 'start', token: tok, building: 'main', duel: true }); assert(s.ok && s.duel, JSON.stringify(s)); assert.equal(s.questions.length, 3);
+  const resp = s.questions.map((q, i) => ({ id: q.id, answer: (how === 'win' || i > 0) ? (q.type === 'MC' ? q.answer : q.type === 'TREE' ? require('./spans.js')(q.tree) : q.accepted[0]) : 'zzz' }));
+  return call({ action: 'submit', token: tok, roundId: s.roundId, responses: resp }); };
+let d1 = duel(b.token, 'lose'); console.log('duel lost', d1.result.won); assert(!d1.result.won);
+assert(!call({ action: 'state', token: b.token }).buildings.find(x => x.id === 'main').duel);   // chance used up
+assert.equal(call({ action: 'start', token: b.token, building: 'main', duel: true }).error, 'NO_DUEL');
+let r3b = play(b.token, 'main', 'perfect'); assert(!r3b.claimed && r3b.duelOpen);   // tie again -> new chance
+let d2 = duel(b.token, 'win'); console.log('duel won', d2.result.won); assert(d2.result.won);
+let sb0 = call({ action: 'state', token: b.token }); assert.equal(sb0.buildings.find(x => x.id === 'main').holder.username, 'bob');
+let r3c = play(a.token, 'main', 'perfect'); assert(!r3c.claimed && r3c.duelOpen);   // the old holder must duel to get it back
+let d3 = duel(a.token, 'win'); assert(d3.result.won);
+assert.equal(call({ action: 'state', token: a.token }).buildings.find(x => x.id === 'main').holder.username, a.me.username);
+let r3d = play(b.token, 'main', 'half'); assert(!r3d.claimed && !r3d.duelOpen);   // a lower score never takes it
+const resp = require('./server.js').sheets.Responses.rows; console.log('responses logged', resp.length - 1, resp[1]); assert(resp.length > 100);
 let r4 = play(b.token, 'cheong', 'skip'); console.log('skip', r4.score); assert.equal(r4.score, 0);
 assert.equal(call({ action: 'start', token: a.token, building: 'peace' }).error, 'PALACE_LOCKED');
 ['cheong', 'lib', 'libarts'].forEach(x => play(a.token, x, 'perfect'));

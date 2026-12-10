@@ -22,7 +22,8 @@ var CONFIG = {
   PALACE: { PREFIX: 'PP', MC: 6, SA: 0 },   // per Peace Palace round: integrated items; the rest is spread evenly over the 7 topics
   ROUND_TTL_SEC: 3600,            // a started round must be submitted within 1 hour
   STATE_CACHE_SEC: 300,           // every write (register/submit/reset) clears it, so this can be long
-  QUESTION_CACHE_SEC: 600         // question bank is cached 10 min; run setup() to apply sheet edits immediately
+  QUESTION_CACHE_SEC: 600,        // question bank is cached 10 min; run setup() to apply sheet edits immediately
+  DUEL: { N: 3 }                  // tie-break challenge: tie the holder's score in a cleared round, then answer N hard items (SA/tree first) all correctly
 };
 
 // Building id -> question-ID prefix in the Questions sheet
@@ -40,6 +41,7 @@ var REGULAR = BUILDINGS.filter(function (b) { return b.id !== 'peace'; }).map(fu
 
 var USER_HEADERS = ['username', 'display', 'section', 'char', 'lang', 'salt', 'hash', 'token', 'created'];
 var SCORE_HEADERS = ['timestamp', 'username', 'building', 'score', 'correct', 'total', 'roundId', 'status'];
+var RESPONSE_HEADERS = ['timestamp', 'username', 'building', 'roundId', 'questionId', 'type', 'result', 'mode'];
 
 /* ---------------- setup & admin ---------------- */
 
@@ -47,6 +49,7 @@ function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   ensureSheet_(ss, 'Users', USER_HEADERS);
   ensureSheet_(ss, 'Scores', SCORE_HEADERS);
+  ensureSheet_(ss, 'Responses', RESPONSE_HEADERS);
   var qs = ss.getSheetByName('Questions');
   if (!qs) throw new Error('Import the "Questions" tab from the question-bank xlsx first.');
   clearQuestionCache_();
@@ -197,36 +200,58 @@ function computeState_() {
   });
   // best[user][building]  = best score from ANY round (finished, quit, or uncleared): used for the ranking total
   // claim[user][building] = best score from CLEARED rounds only: decides who holds a building
-  // each = { score, t }  (best: first time that score was reached; claim: LAST time, so matching it again re-takes a building)
-  var best = {}, claim = {};
-  function keep(map, u, b, sc, t, latestOnTie) {
+  // each = { score, t }  (t = first time that score was reached; claim entries may also carry w = time of a won tie-break duel)
+  // lastClear[user][building] = latest cleared round { score, t };  lastDuel[user][building] = time of the latest duel attempt
+  var best = {}, claim = {}, lastClear = {}, lastDuel = {};
+  function keep(map, u, b, sc, t) {
     map[u] = map[u] || {};
     var cur = map[u][b];
-    if (!cur || sc > cur.score || (latestOnTie && sc === cur.score && t > cur.t)) map[u][b] = { score: sc, t: t };
+    if (!cur || sc > cur.score) map[u][b] = { score: sc, t: t };
   }
+  function put(map, u, b, v) { (map[u] = map[u] || {})[b] = v; }
   ss.getSheetByName('Scores').getDataRange().getValues().slice(1).forEach(function (r) {
     var u = r[1], b = r[2], sc = Number(r[3]), t = new Date(r[0]).getTime();
     if (!u || !users[u]) return;
+    var status = String(r[7]);
+    if (/^duel/.test(status)) {            // tie-break duel rows never change scores; a win marks the claim
+      put(lastDuel, u, b, t);
+      if (status === 'duel won' && claim[u] && claim[u][b] && claim[u][b].score === sc) claim[u][b].w = t;
+      return;
+    }
     keep(best, u, b, sc, t);
-    if (Number(r[4]) >= CONFIG.MIN_CORRECT && !/^quit/.test(String(r[7]))) keep(claim, u, b, sc, t, true);   // quit rounds never clear
+    if (Number(r[4]) >= CONFIG.MIN_CORRECT && !/^quit/.test(status)) {   // quit rounds never clear
+      keep(claim, u, b, sc, t);
+      put(lastClear, u, b, { score: sc, t: t });
+    }
   });
-  // holder per building: highest cleared score; a tie goes to the most recent challenger,
-  // so a building can always change hands (even after a perfect score)
+  // holder per building: highest cleared score. On a tie, the latest duel winner holds it;
+  // with no duel won, whoever reached the score first keeps it.
   var holders = {};
   BUILDINGS.forEach(function (b) {
     var h = null;
     Object.keys(claim).forEach(function (u) {
       var x = claim[u][b.id];
       if (!x || x.score <= 0) return;
-      if (!h || x.score > h.score || (x.score === h.score && x.t > h.t)) h = { username: u, score: x.score, t: x.t };
+      if (!h || x.score > h.score || (x.score === h.score && ((x.w || 0) > (h.w || 0) || ((x.w || 0) === (h.w || 0) && x.t < h.t)))) h = { username: u, score: x.score, t: x.t, w: x.w || 0 };
     });
     holders[b.id] = h;
   });
   var cleared = {};
   Object.keys(claim).forEach(function (u) { cleared[u] = Object.keys(claim[u]); });
-  var st = { users: users, best: best, holders: holders, cleared: cleared };
+  var st = { users: users, best: best, holders: holders, cleared: cleared, lastClear: lastClear, lastDuel: lastDuel };
   try { cache.put('state', JSON.stringify(st), CONFIG.STATE_CACHE_SEC); } catch (e) { /* too big to cache: fine */ }
   return st;
+}
+
+/** May this user start a tie-break duel for building b? Their latest cleared round there tied the holder's score,
+ *  and they have not used that tie for a duel yet. */
+function duelOpen_(st, username, b) {
+  var h = st.holders[b];
+  if (!h || h.username === username) return false;
+  var lc = ((st.lastClear || {})[username] || {})[b];
+  if (!lc || lc.score !== h.score) return false;
+  var ld = ((st.lastDuel || {})[username] || {})[b];
+  return !ld || ld < lc.t;
 }
 
 function heldBy_(st, username, regularOnly) {
@@ -261,7 +286,8 @@ function publicState_(st, me) {
     return {
       id: b.id,
       holder: h ? { username: h.username, char: (st.users[h.username] || {}).char, section: (st.users[h.username] || {}).section, score: h.score } : null,
-      myBest: myBest[b.id] ? myBest[b.id].score : null
+      myBest: myBest[b.id] ? myBest[b.id].score : null,
+      duel: duelOpen_(st, me.username, b.id)
     };
   });
   var clearedRegular = ((st.cleared || {})[me.username] || []).filter(function (id) { return id !== 'peace'; });
@@ -273,7 +299,7 @@ function publicState_(st, me) {
     cleared: clearedRegular,
     palaceUnlocked: clearedRegular.length >= CONFIG.PALACE_UNLOCK_CLEARED || !!(st.holders.peace && st.holders.peace.username === me.username),
     palaceNeed: CONFIG.PALACE_UNLOCK_CLEARED,
-    rules: { round: CONFIG.ROUND, points: CONFIG.POINTS, minCorrect: CONFIG.MIN_CORRECT }
+    rules: { round: CONFIG.ROUND, points: CONFIG.POINTS, minCorrect: CONFIG.MIN_CORRECT, duelN: CONFIG.DUEL.N }
   };
 }
 
@@ -366,6 +392,7 @@ function start_(req) {
     if (!pub.palaceUnlocked) throw new Error('PALACE_LOCKED');
   }
   var all = loadQuestions_(), mc, sa, trees;
+  if (req.duel) return startDuel_(me, b, all);
   if (b.id === 'peace') {
     // Grand Peace Palace: integrated (PP-) items + an even spread over the 7 topics
     var P = CONFIG.PALACE, topics = BUILDINGS.filter(function (x) { return x.id !== 'peace'; }).map(function (x) { return x.prefix; });
@@ -396,6 +423,41 @@ function start_(req) {
       return o;
     })
   };
+}
+
+/** Tie-break duel: N hard items from the building's topic (short answer and trees first; MC only to fill). */
+function startDuel_(me, b, all) {
+  var st = computeState_();
+  if (!duelOpen_(st, me.username, b.id)) throw new Error('NO_DUEL');
+  var h = st.holders[b.id], N = CONFIG.DUEL.N;
+  var pool = all.filter(function (q) { return b.id === 'peace' ? q.prefix !== CONFIG.PALACE.PREFIX : q.prefix === b.prefix; });
+  var hard = shuffle_(pool.filter(function (q) { return q.type !== 'MC'; }));
+  var qs = hard.slice(0, N);
+  if (qs.length < N) qs = qs.concat(shuffle_(pool.filter(function (q) { return q.type === 'MC'; })).slice(0, N - qs.length));
+  qs = shuffle_(qs);
+  var roundId = Utilities.getUuid();
+  CacheService.getScriptCache().put('round_' + roundId,
+    JSON.stringify({ u: me.username, b: b.id, ids: qs.map(function (q) { return q.id; }), duel: true, hu: h.username, hs: h.score }), CONFIG.ROUND_TTL_SEC);
+  return {
+    roundId: roundId, building: b.id, duel: true, holder: { username: h.username, score: h.score },
+    points: CONFIG.POINTS, minCorrect: qs.length,
+    questions: qs.map(function (q) {
+      var o = { id: q.id, type: q.type, q: q.q, answer: q.answer, explanation: q.explanation };
+      if (q.type === 'MC') o.options = q.options; else if (q.type === 'TREE') o.tree = q.answer; else o.accepted = q.accepted;
+      return o;
+    })
+  };
+}
+
+/** One row per answered item, for item difficulty (proportion correct) later. Best-effort: never blocks a submission. */
+function logResponses_(me, round, qs, g, roundId, mode) {
+  try {
+    var now = new Date(), rows = [];
+    qs.forEach(function (q, i) { var d = g.detail[i]; if (d && d !== 'none') rows.push([now, me.username, round.b, roundId, q.id, q.type, d, mode]); });
+    if (!rows.length) return;
+    var sh = ensureSheet_(SpreadsheetApp.getActiveSpreadsheet(), 'Responses', RESPONSE_HEADERS);
+    sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
+  } catch (e) { /* logging must not break the game */ }
 }
 
 function norm_(s) {
@@ -450,6 +512,8 @@ function submit_(req) {
   lock.waitLock(15000);
   try {
     cache.remove('round_' + req.roundId);   // one submission per round
+    if (round.duel) return submitDuel_(me, round, qs, g, req.roundId);
+    logResponses_(me, round, qs, g, req.roundId, 'round');
     var before = computeState_();
     var prevHolder = before.holders[round.b];
     var prevBest = (before.best[me.username] || {})[round.b];
@@ -470,9 +534,34 @@ function submit_(req) {
         defended: !!prevHolder && prevHolder.username === me.username,
         prevHolder: prevHolder ? { username: prevHolder.username, score: prevHolder.score } : null,
         toBeat: nowHolder && nowHolder.username !== me.username ? nowHolder.score : null,
-        palaceJustUnlocked: wasLocked && pub.palaceUnlocked
+        palaceJustUnlocked: wasLocked && pub.palaceUnlocked,
+        duelOpen: duelOpen_(after, me.username, round.b),
+        duelN: CONFIG.DUEL.N
       },
       state: pub
     };
   } finally { lock.releaseLock(); }
+}
+
+/** Tie-break duel result: win = every item correct (a skip or a quit counts as a miss).
+ *  If the building changed hands or score while the duel was running, the duel is void and the chance is kept. */
+function submitDuel_(me, round, qs, g, roundId) {
+  logResponses_(me, round, qs, g, roundId, 'duel');
+  var before = computeState_(), h = before.holders[round.b];
+  var still = !!h && h.username === round.hu && h.score === round.hs;
+  var won = still && g.correct === qs.length;
+  if (still) {
+    SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Scores')
+      .appendRow([new Date(), me.username, round.b, round.hs, g.correct, g.total, roundId, won ? 'duel won' : 'duel lost']);
+    CacheService.getScriptCache().remove('state');
+  }
+  var after = computeState_();
+  return {
+    result: {
+      duel: true, won: won, void: !still, building: round.b,
+      correct: g.correct, total: g.total, detail: g.detail, score: round.hs,
+      prevHolder: { username: round.hu, score: round.hs }
+    },
+    state: publicState_(after, me)
+  };
 }

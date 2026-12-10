@@ -11,6 +11,7 @@ function makeSheet(name, rows) {
     getRange(r, c, nr, nc) {
       return {
         setValue(v) { while (s.rows.length < r) s.rows.push([]); s.rows[r - 1][c - 1] = v; },
+        setValues(vs) { vs.forEach((row, i) => { while (s.rows.length < r + i) s.rows.push([]); s.rows[r - 1 + i] = row.slice(); }); },
         clearContent() { for (let i = r - 1; i < r - 1 + nr; i++) s.rows[i] = []; s.rows = s.rows.filter((x, i) => i === 0 || x.length); }
       };
     } };

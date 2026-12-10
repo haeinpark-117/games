@@ -690,3 +690,6 @@ body.wide{padding:22px 28px}
 .it.final .t span,.it.final .s small{color:#8a6a70}
 .it.final:not(.open) img{filter:grayscale(.6) opacity(.75)}
 .ttip{text-align:center;font-weight:700;font-size:12px;color:var(--muted);margin:8px 24px 0}
+/* tie-break duel */
+.duelk{color:var(--red);font-weight:900}
+.qmeta.duelm>span:first-child{color:var(--red);font-weight:900;letter-spacing:.5px}

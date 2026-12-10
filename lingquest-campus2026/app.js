@@ -25,17 +25,17 @@
       section: 'Section', start: 'Start playing', login: 'Log in', haveAcc: 'Already have a player?', noAcc: 'New here?', signup: 'Create a player',
       held: function (n) { return n + (n === 1 ? ' building held' : ' buildings held'); }, rank: function (r) { return 'Rank #' + r; },
       clearedOf: function (n, k) { return n + ' / ' + k + ' cleared'; }, opens: function (k) { return 'Clear ' + k + ' → Peace Palace'; },
-      claimCta: 'Claim a building', pick: 'Pick a building.', pickSub: 'Match or beat the score to claim it. Yours have a red outline.',
-      youHold: 'You hold it', toBeat: 'To match', yourBest: 'Your best', open: 'Open', unclaimed: 'Unclaimed · be the first',
+      claimCta: 'Claim a building', pick: 'Pick a building.', pickSub: 'Beat the score to claim it; a tie opens a duel. Yours have a red outline.',
+      youHold: 'You hold it', toBeat: 'To beat', yourBest: 'Your best', open: 'Open', unclaimed: 'Unclaimed · be the first',
       palaceLocked: function (k) { return 'Clear ' + k + ' different buildings to enter'; }, holdK: function (k) { return 'Clear ' + k; },
       holder: 'Holder', best: 'Your best', go: 'Start quest', back: 'Back',
       rules: function (R) { return 'Quit any time: your score so far still counts toward the ranking. <b>' + (R.round.MC + R.round.SA) + ' questions</b>: ' + R.round.MC + ' multiple choice (+' + R.points.MC + ') and ' + R.round.SA + ' short answer (+' + R.points.SA + '). From the <b>3rd correct answer in a row</b>, each correct answer adds +' + R.points.STREAK + '. Skip: ' + R.points.SKIP + '.'; },
-      claimRule: function (R) { return 'To clear a round, get <b>at least ' + R.minCorrect + ' correct</b>. A cleared round that <b>matches or beats</b> the current holder’s score claims the building.'; },
+      claimRule: function (R) { return 'To clear a round, get <b>at least ' + R.minCorrect + ' correct</b>. A cleared round with a <b>higher</b> score than the holder claims the building; a <b>tie</b> opens a 3-question duel.'; },
       quit: 'Quit now? Your score so far will be saved and counted in the ranking. (A quit round cannot claim a building.)', quitYes: 'Save and quit', quitNo: 'Keep playing', quitNone: 'Quit this round? You have not answered anything yet.', quitNoneYes: 'Quit', quitT: 'Score saved.', quitTag: 'QUIT · SAVED', quitSub: function (a, n, k) { return a + ' of ' + n + ' answered. Claiming needs ' + k + ' correct in a full round.'; },
       typeAnswer: 'Type your answer · case does not matter', treeHint: 'Tap the first and last word of a phrase (or one word), then tap its label. Build every node, including word categories. Tap a node to delete it.', treeWrong: 'Red nodes in your tree are wrong; red nodes in the correct tree are the ones you missed.', treeYours: 'YOUR TREE', treeCorrect: 'CORRECT TREE', treeReset: 'Start over', treeSelectFirst: 'Select the word(s) first.', treeUndo: '↶ Undo', treeDemo: '▶ How to build a tree', treeDemoCap: 'Example: start with S over the whole sentence, split it into NP and VP, then work down to word categories.', treeDemoClose: 'Got it', treeDelete: 'Delete', treeCancel: 'Cancel', treeDup: 'That node already exists.', treeStep1: '① Tap a word, or swipe across several words', treeTip: 'Tip: the same label can be used more than once (e.g., an NP inside an NP, or A on top of A).', treeChosen: function (w) { return '② <b>' + esc(w) + '</b> selected → tap a label below'; }, treePicked: function (l, w) { return '<b>' + l + '</b> over "' + esc(w) + '"'; }, submit: 'Submit', next: 'Next', finish: 'See result', skip: 'Skip −20',
       correct: 'Correct!', wrong: 'Wrong', skipped: 'Skipped', answer: 'Answer: ',
       claimed: 'CLAIMED', claimedT: "It's yours now!", defended: 'STILL YOURS', defendedT: 'You kept your building.',
-      newBest: 'NEW BEST', notYet: 'NOT YET', notYetT: function (s) { return 'Score ' + s + ' or more to claim it.'; },
+      newBest: 'NEW BEST', duelBtn: function (n) { return '⚔ Tie-break duel · get all ' + n + ' right to take it'; }, duelOpen: '⚔ Duel available', duelTie: 'You tied the holder!', duelMeta: function (n) { return '⚔ DUEL · all ' + n + ' must be right'; }, duelVs: function (u, s) { return 'vs @' + u + ' · ' + s; }, duelWon: 'DUEL WON', duelWonT: 'You took the building!', duelLost: 'DUEL LOST', duelLostT: function (u) { return '@' + u + ' kept the building.'; }, duelLostSub: 'Tie the score again for another duel.', duelVoid: 'NO DUEL', duelVoidT: 'The building changed hands during your duel.', duelNeed: 'needed', notYet: 'NOT YET', notYetT: function (s) { return 'Beat ' + s + ' to claim it (a tie opens a duel).'; },
       firstT: 'Clear the round to claim it.', failT: function (k) { return 'Get at least ' + k + ' correct to clear.'; }, failed: 'NOT CLEARED', score: 'Score', correctN: 'Correct', heldN: 'Held',
       palaceOpen: '✦ Peace Palace unlocked ✦', again: 'Play again', toCampus: 'Back to campus',
       ranking: 'Ranking', rankSub: 'Most buildings held first; ties broken by your summed best scores.', all: 'All',
@@ -52,17 +52,17 @@
       section: '분반', start: '시작하기', login: '로그인', haveAcc: '이미 플레이어가 있나요?', noAcc: '처음인가요?', signup: '플레이어 만들기',
       held: function (n) { return '점령 건물 ' + n + '개'; }, rank: function (r) { return r + '위'; },
       clearedOf: function (n, k) { return '클리어 ' + n + ' / ' + k; }, opens: function (k) { return k + '곳 클리어 → 평화의전당'; },
-      claimCta: '건물 점령하러 가기', pick: '건물을 고르세요.', pickSub: '현재 점수와 같거나 높으면 점령합니다. 내 건물은 빨간 테두리로 표시됩니다.',
+      claimCta: '건물 점령하러 가기', pick: '건물을 고르세요.', pickSub: '현재 점수보다 높으면 점령, 같으면 연장전입니다. 내 건물은 빨간 테두리로 표시됩니다.',
       youHold: '내가 점령 중', toBeat: '점령 점수', yourBest: '내 최고', open: '도전', unclaimed: '빈 건물 · 첫 점령자가 되세요',
       palaceLocked: function (k) { return '서로 다른 건물 ' + k + '곳을 클리어하면 열립니다'; }, holdK: function (k) { return k + '곳 클리어'; },
       holder: '점령자', best: '내 최고', go: '퀘스트 시작', back: '뒤로',
       rules: function (R) { return '중간에 그만둬도 그때까지의 점수는 랭킹에 반영됩니다. <b>' + (R.round.MC + R.round.SA) + '문제</b>: 객관식 ' + R.round.MC + '개(+' + R.points.MC + '), 단답형 ' + R.round.SA + '개(+' + R.points.SA + '). <b>3연속 정답부터</b> 정답마다 +' + R.points.STREAK + '. 건너뛰기 ' + R.points.SKIP + '.'; },
-      claimRule: function (R) { return '<b>' + R.minCorrect + '문제 이상 맞혀야</b> 클리어입니다. 클리어한 판의 점수가 현재 점령자와 <b>같거나 높으면</b> 건물을 점령합니다.'; },
+      claimRule: function (R) { return '<b>' + R.minCorrect + '문제 이상 맞혀야</b> 클리어입니다. 클리어한 판의 점수가 현재 점령자보다 <b>높으면</b> 점령하고, <b>같으면</b> 3문제 연장전에 도전할 수 있습니다.'; },
       quit: '지금 그만둘까요? 지금까지의 점수는 저장되어 랭킹에 반영됩니다. (중도 종료한 판으로는 건물을 점령할 수 없습니다.)', quitYes: '저장하고 그만두기', quitNo: '계속하기', quitNone: '이번 판을 그만둘까요? 아직 푼 문제가 없습니다.', quitNoneYes: '그만두기', quitT: '점수를 저장했습니다.', quitTag: '중도 종료 · 저장됨', quitSub: function (a, n, k) { return n + '문제 중 ' + a + '문제 풀이. 점령하려면 끝까지 풀어 ' + k + '문제 이상 맞혀야 합니다.'; },
       typeAnswer: '답을 입력하세요 · 대소문자 무관', treeHint: '구의 첫 단어와 마지막 단어를 누르고(한 단어면 그 단어만) 라벨을 누르세요. 품사까지 모든 노드를 직접 만들어야 합니다. 만든 노드를 누르면 지워집니다.', treeWrong: '내 트리의 빨간 노드는 틀린 노드이고, 정답 트리의 빨간 노드는 빠뜨린 노드입니다.', treeYours: '내가 그린 트리', treeCorrect: '정답 트리', treeReset: '처음부터 다시', treeSelectFirst: '먼저 단어를 선택하세요.', treeUndo: '↶ 되돌리기', treeDemo: '▶ 트리 그리는 법 보기', treeDemoCap: '예시: 문장 전체를 S로 묶고, NP와 VP로 나눈 뒤, 품사까지 내려가며 만듭니다.', treeDemoClose: '알겠어요', treeDelete: '삭제', treeCancel: '취소', treeDup: '이미 있는 노드입니다.', treeStep1: '① 단어를 누르거나, 여러 단어를 손가락으로 쓸어 선택하세요', treeTip: '같은 라벨을 여러 번 쓸 수 있습니다 (예: NP 안에 NP, A 위에 또 A).', treeChosen: function (w) { return '② <b>' + esc(w) + '</b> 선택됨 → 아래에서 라벨을 누르세요'; }, treePicked: function (l, w) { return '<b>' + l + '</b> 노드 ("' + esc(w) + '")'; }, submit: '제출', next: '다음', finish: '결과 보기', skip: '건너뛰기 −20',
       correct: 'Correct!', wrong: 'Wrong', skipped: '건너뜀', answer: '정답: ',
       claimed: 'CLAIMED', claimedT: '점령 성공!', defended: '수성 성공', defendedT: '건물을 지켰습니다.',
-      newBest: '최고 기록', notYet: '점령 실패', notYetT: function (s) { return s + '점 이상이면 점령합니다.'; },
+      newBest: '최고 기록', duelBtn: function (n) { return '⚔ 연장전 도전 · ' + n + '문제 모두 맞히면 점령'; }, duelOpen: '⚔ 연장전 도전 가능', duelTie: '점령자와 동점입니다!', duelMeta: function (n) { return '⚔ 연장전 · ' + n + '문제 모두 맞혀야 점령'; }, duelVs: function (u, s) { return 'vs @' + u + ' · ' + s + '점'; }, duelWon: '연장전 승리', duelWonT: '건물을 가져왔습니다!', duelLost: '연장전 패배', duelLostT: function (u) { return '@' + u + '님이 건물을 지켰습니다.'; }, duelLostSub: '다시 동점을 내면 연장전에 또 도전할 수 있습니다.', duelVoid: '연장전 무효', duelVoidT: '도전하는 사이 건물 주인이 바뀌었습니다.', duelNeed: '필요', notYet: '점령 실패', notYetT: function (s) { return s + '점보다 높으면 점령, 같으면 연장전입니다.'; },
       firstT: '클리어하면 점령합니다.', failT: function (k) { return k + '문제 이상 맞혀야 클리어입니다.'; }, failed: '클리어 실패', score: '점수', correctN: '정답', heldN: '점령',
       palaceOpen: '✦ 평화의전당이 열렸습니다 ✦', again: '다시 도전', toCampus: '캠퍼스로',
       ranking: '랭킹', rankSub: '점령 건물 수가 많은 순, 같으면 건물별 최고 점수 합계 순입니다.', all: '전체',
@@ -221,10 +221,10 @@
   /* ---------- landing showcase (desktop) + strip (phone) ---------- */
   var SHOW = {
     en: { kick: 'Intro to English Linguistics · Final Review', h: 'Conquer the final<br>on a campus tour!', p: 'Every building on campus holds a mission tied to the exam. Complete the missions one by one, clear 4 buildings, and take on the Grand Peace Palace!',
-      steps: [['Pick a building', 'Each one is a chapter: syntax, morphology, acquisition, and more.'], ['Clear the round', '20 questions. Get 14 or more right.'], ['Take it', 'Match or beat the holder and plant your flag.']],
-      lock: 'Clear any 4 to unlock', strip: 'Match the best score. Take the building.' },
+      steps: [['Pick a building', 'Each one is a chapter: syntax, morphology, acquisition, and more.'], ['Clear the round', '20 questions. Get 14 or more right.'], ['Take it', 'Beat the holder (or win the tie-break duel) and plant your flag.']],
+      lock: 'Clear any 4 to unlock', strip: 'Beat the best score. Take the building.' },
     ko: { kick: '영어학개론 · 기말 복습', h: '캠퍼스 투어로<br>기말고사 정복하기!', p: '캠퍼스 곳곳의 건물마다 시험 범위와 관련된 미션이 기다리고 있습니다. 미션을 하나씩 완료해 4개 건물을 클리어하고, 평화의전당까지 도전해 보세요!',
-      steps: [['건물 고르기', '건물마다 한 단원: 통사론, 형태론, 언어습득 등'], ['라운드 클리어', '20문제 중 14문제 이상 정답'], ['점령', '지금 주인과 점수가 같거나 높으면 깃발을 꽂습니다.']],
+      steps: [['건물 고르기', '건물마다 한 단원: 통사론, 형태론, 언어습득 등'], ['라운드 클리어', '20문제 중 14문제 이상 정답'], ['점령', '지금 주인보다 높으면 점령, 같으면 연장전에서 이기면 점령합니다.']],
       lock: '건물 4곳 클리어 시 개방', strip: '최고 점수를 깨고 건물을 차지하세요.' }
   };
   function miniFlag(i) {
@@ -266,7 +266,7 @@
 
   function campusItem(id) {
     var b = bOf(id), L = t(), me = S.state.me.username, mine = b.holder && b.holder.username === me;
-    var who = !b.holder ? '<i>' + L.unclaimed + '</i>' : (mine ? char(S.state.me.char, 14, true) + '<i>' + L.youHold + '</i>' : char(b.holder.char, 14, false) + '<i>@' + esc(b.holder.username) + '</i>');
+    var who = !b.holder ? '<i>' + L.unclaimed + '</i>' : (mine ? char(S.state.me.char, 14, true) + '<i>' + L.youHold + '</i>' : b.duel ? '<i class="duelk">' + L.duelOpen + '</i>' : char(b.holder.char, 14, false) + '<i>@' + esc(b.holder.username) + '</i>');
     var num = mine ? b.holder.score : (b.holder ? b.holder.score : '—');
     var lab = mine ? L.yourBest : (b.holder ? L.toBeat : (b.myBest != null ? L.yourBest + ' ' + b.myBest : L.open));
     return '<button class="it' + (mine ? ' mine' : '') + '" data-bld="' + id + '"><img src="img/' + id + '.webp?v=2" alt=""><div class="t"><b>' + bname(id) + ((S.state.cleared || []).indexOf(id) > -1 ? ' <small class="ck">✓</small>' : '') + '</b><em>' + B[id].topic + '</em><span>' + who + '</span></div>' +
@@ -300,7 +300,7 @@
     function bar(cls) { return '<div class="wbar' + (cls || '') + '">' + Array.apply(null, Array(need)).map(function (_, i) { return '<i class="' + (i < cleared.length ? 'on' : '') + '"></i>'; }).join('') + '</div>'; }
     function cell(id) {
       var b = bOf(id), mine = b.holder && b.holder.username === me, isPal = id === 'peace', locked = isPal && !st.palaceUnlocked;
-      var who = locked ? L.holdK(need) : !b.holder ? (ko ? '빈 건물 · 첫 점령!' : 'Unclaimed · be first') : mine ? '⚑ ' + L.youHold : '⚑ @' + esc(b.holder.username);
+      var who = locked ? L.holdK(need) : !b.holder ? (ko ? '빈 건물 · 첫 점령!' : 'Unclaimed · be first') : mine ? '⚑ ' + L.youHold : b.duel ? '<span class="duelk">' + L.duelOpen + '</span>' : '⚑ @' + esc(b.holder.username);
       var sc = locked ? Math.min(cleared.length, need) + '/' + need : b.holder ? b.holder.score : '—';
       var cls = 'wc' + (isPal ? ' pal' : '') + (locked ? ' locked' : '') + (mine ? ' mine' : '') + (!b.holder && !locked ? ' empty' : '') + (sel === id ? ' sel' : '');
       return '<button class="' + cls + '" data-bld="' + id + '"' + (locked ? ' data-locked="1"' : '') + '><img src="img/' + id + '.webp?v=2" alt=""><div class="wt"><div class="n">' + bname(id) +
@@ -314,7 +314,8 @@
       '<div class="kv"><span>' + (mine ? L.yourBest : L.toBeat) + '</span><b' + (mine ? ' style="color:' + RED + '"' : '') + '>' + (b.holder ? b.holder.score : '—') + '</b></div>' +
       '<div class="kv"><span>' + L.best + '</span><b class="dim">' + (b.myBest != null ? b.myBest : '—') + '</b></div>' +
       '<p class="wrule">' + L.rules(st.rules) + '</p>' +
-      '<button class="cta" data-act="start">✦ ' + L.go + ' ✦</button></div>';
+      (b.duel ? '<button class="cta red" data-act="duel" data-b="' + sel + '">' + L.duelBtn(st.rules.duelN || 3) + '</button>' : '') +
+      '<button class="cta' + (b.duel ? ' line sm' : '') + '" data-act="start">✦ ' + L.go + ' ✦</button></div>';
     var names = cleared.map(function (id) { return bname(id); }).join(' · ');
     side += '<div class="wcard"><h3>' + (ko ? '평화의전당까지' : 'Road to Peace Palace') + '</h3>' + bar(' light') +
       '<div class="kv"><b class="sm">' + L.clearedOf(Math.min(cleared.length, need), need) + '</b><span>' + (names || '—') + '</span></div></div>';
@@ -323,7 +324,7 @@
       (rows.length ? rows.map(function (r, i) { var m = r.username === me; return '<div class="wrk' + (m ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span>' + char(r.char, 22, m) + '<span class="u">@' + esc(r.username) + '</span><span class="s">' + r.held + (ko ? '곳' : ' held') + '</span></div>'; }).join('') : '<p class="dim">' + L.none + '</p>') +
       '<button class="wlink" data-go="ranking">' + (ko ? '전체 랭킹 보기 →' : 'Full ranking →') + '</button></div>';
     var top = wTop();
-    return top + '<div class="wbody"><section class="wmap"><div class="whead"><h1>' + L.pick + '</h1><p>' + (ko ? '최고 점수와 같거나 높으면 그 건물을 차지합니다. 서로 다른 ' + need + '곳을 클리어하면 평화의전당이 열립니다.' : 'Match or beat the best score to claim a building. Clear ' + need + ' different buildings to open the Peace Palace.') + '</p></div>' +
+    return top + '<div class="wbody"><section class="wmap"><div class="whead"><h1>' + L.pick + '</h1><p>' + (ko ? '최고 점수보다 높으면 그 건물을 차지하고, 같으면 연장전에 도전합니다. 서로 다른 ' + need + '곳을 클리어하면 평화의전당이 열립니다.' : 'Beat the best score to claim a building; a tie opens a duel. Clear ' + need + ' different buildings to open the Peace Palace.') + '</p></div>' +
       '<div class="wgrid">' + ORDER.concat('peace').map(cell).join('') + '</div></section><aside class="wside">' + side + '</aside></div>';
   }
 
@@ -423,7 +424,10 @@
     var dots = R.questions.map(function (q, k) {
       var r = R.responses[k], c = r === undefined ? (k === R.i ? 'cur' : '') : (isRight(q, r) === null ? 'none' : isRight(q, r) ? 'ok' : 'wrong');
       return '<i class="' + c + '" title="' + (k + 1) + '">' + (k + 1) + '</i>'; }).join('');
-    var side = '<div class="wcard wsel"><img src="img/' + id + '.webp?v=2" alt=""><div class="nm">' + bname(id) + '</div><div class="tp">' + B[id].topic + '</div>' +
+    var side = R.duel ? '<div class="wcard wsel"><img src="img/' + id + '.webp?v=2" alt=""><div class="nm">' + bname(id) + '</div><div class="tp">' + L.duelMeta(R.questions.length) + '</div>' +
+      '<div class="kv"><span>' + L.holder + '</span><span>@' + esc(R.holder.username) + ' · ' + R.holder.score + '</span></div>' +
+      '<div class="kv"><span>' + L.correctN + '</span><b>' + live.correct + ' <small class="of">/ ' + R.questions.length + ' ' + L.duelNeed + '</small></b></div></div>' +
+      '<div class="wcard"><h3>' + (ko ? '문항' : 'Questions') + '</h3><div class="wqdots">' + dots + '</div></div>' : '<div class="wcard wsel"><img src="img/' + id + '.webp?v=2" alt=""><div class="nm">' + bname(id) + '</div><div class="tp">' + B[id].topic + '</div>' +
       '<div class="kv"><span>' + L.score + '</span><b>' + live.score + '</b></div>' +
       '<div class="kv"><span>' + L.correctN + '</span><b>' + live.correct + ' <small class="of">/ ' + R.minCorrect + (ko ? ' 필요' : ' needed') + '</small></b></div>' +
       '<div class="kv"><span>' + (ko ? '연속 정답' : 'Streak') + '</span><b' + (live.streak >= 2 ? ' style="color:' + RED + '"' : '') + '>' + live.streak + '</b></div></div>' +
@@ -443,7 +447,8 @@
       '<div class="facts"><div><b' + (mine ? ' style="color:' + RED + '"' : '') + '>' + (b.holder ? b.holder.score : '—') + '</b><small>' + L.holder + ' · ' + (b.holder ? (mine ? L.you : '@' + esc(b.holder.username)) : '—') + '</small></div>' +
       '<div><b>' + (b.myBest != null ? b.myBest : '—') + '</b><small>' + L.best + '</small></div></div>' +
       '<p class="rules">' + L.claimRule(S.state.rules) + '<br>' + L.rules(S.state.rules) + '</p>' +
-      '<button class="cta" data-act="start">✦ ' + L.go + ' ✦</button>' + dock('campus');
+      (b.duel ? '<button class="cta red" data-act="duel" data-b="' + id + '">' + L.duelBtn(S.state.rules.duelN || 3) + '</button>' : '') +
+      '<button class="cta' + (b.duel ? ' line sm' : '') + '" data-act="start">✦ ' + L.go + ' ✦</button>' + dock('campus');
   }
 
   /* ---------- quest ---------- */
@@ -572,8 +577,9 @@
     var R = S.round, L = t(), i = R.i, q = R.questions[i], n = R.questions.length, done = R.responses[i] !== undefined;
     var live = liveScore(), pct = Math.round(((i + (done ? 1 : 0)) / n) * 100);
     var html = '<div class="qh"><button class="rb" data-act="quit" aria-label="quit">' + ic('x', 20) + '</button><div class="qbar"><i style="width:' + pct + '%"></i></div><span class="qn">' + (i + 1) + '/' + n + '</span></div>' +
+      (R.duel ? '<div class="qmeta duelm"><span>' + L.duelMeta(n) + '</span><span class="pts">' + L.duelVs(esc(R.holder.username), R.holder.score) + '</span></div>' :
       '<div class="qmeta"><span>' + (q.type === 'MC' ? 'MC +' + R.points.MC : (q.type === 'TREE' ? 'TREE +' : 'SA +') + R.points.SA) + '</span><span class="pts">' + live.correct + '/' + R.minCorrect + ' ✓ · ' + live.score + ' ' + L.pts +
-      (live.streak >= 2 ? ' · <span class="streak">' + L.streak(live.streak) + '</span>' : '') + '</span></div>' +
+      (live.streak >= 2 ? ' · <span class="streak">' + L.streak(live.streak) + '</span>' : '') + '</span></div>') +
       '<div class="qq">' + fmtQ(q.q) + '</div>';
     var r = R.responses[i], ok = done ? isRight(q, r) : null;
     if (q.type === 'MC') {
@@ -593,9 +599,9 @@
         (ok || q.type === 'TREE' ? '' : '<div class="a">' + L.answer + esc(q.type === 'MC' ? q.answer + '. ' + q.options['ABCD'.indexOf(q.answer)] : q.answer) + '</div>') +
         (q.type === 'TREE' && ok === false ? '<div class="a">' + L.treeWrong + '</div>' : '') +
         (q.explanation ? '<div class="x">' + fmt(q.explanation) + '</div>' : '') + '</div>' +
-        '<div class="qactions"><button class="cta" data-act="next">' + (i + 1 < n ? L.next + ' →' : '✦ ' + L.finish + ' ✦') + '</button></div>';
+        '<div class="qactions"><button class="cta" data-act="next">' + (i + 1 < n && !(R.duel && !ok) ? L.next + ' →' : '✦ ' + L.finish + ' ✦') + '</button></div>';
     } else {
-      html += '<div class="qactions"><button class="skip" data-act="skip">' + L.skip + '</button>' +
+      html += '<div class="qactions">' + (R.duel ? '' : '<button class="skip" data-act="skip">' + L.skip + '</button>') +
         (q.type === 'SA' ? '<button class="cta" data-act="sa">' + L.submit + '</button>' : '') +
         (q.type === 'TREE' ? '<button class="cta" data-act="tree"' + (treeState(R).spans.length ? '' : ' disabled') + '>' + L.submit + '</button>' : '') + '</div>';
     }
@@ -610,12 +616,18 @@
   function vResult() {
     var r = S.result, L = t(), st = S.state, rr = myRankRow();
     var tag, title, sub = '';
-    if (r.claimed) { tag = '<span class="tag pop">' + L.claimed + '</span>'; title = L.claimedT; sub = r.prevHolder ? '@' + esc(r.prevHolder.username) + ' ' + r.prevHolder.score + ' → ' + L.you + ' ' + r.score : ''; }
+    if (r.duel) {
+      if (r.won) { tag = '<span class="tag pop">' + L.duelWon + '</span>'; title = L.duelWonT; sub = '@' + esc(r.prevHolder.username) + ' → ' + L.you; }
+      else if (r.void) { tag = '<span class="tag k">' + L.duelVoid + '</span>'; title = L.duelVoidT; }
+      else { tag = '<span class="tag">' + L.duelLost + '</span>'; title = L.duelLostT(esc(r.prevHolder.username)); sub = L.duelLostSub; }
+    }
+    else if (r.duelOpen) { tag = '<span class="tag pop">' + L.duelTie + '</span>'; title = L.duelBtn(r.duelN || 3).replace('⚔ ', ''); }
+    else if (r.claimed) { tag = '<span class="tag pop">' + L.claimed + '</span>'; title = L.claimedT; sub = r.prevHolder ? '@' + esc(r.prevHolder.username) + ' ' + r.prevHolder.score + ' → ' + L.you + ' ' + r.score : ''; }
     else if (r.defended) { tag = '<span class="tag k">' + L.defended + '</span>'; title = L.defendedT; }
     else if (r.partial) { tag = '<span class="tag k">' + L.quitTag + '</span>'; title = L.quitT; sub = L.quitSub(r.answered, r.total, r.minCorrect); }
     else if (r.cleared === false) { tag = '<span class="tag">' + L.failed + '</span>'; title = L.failT(r.minCorrect); }
     else { tag = '<span class="tag k">' + (r.newBest ? L.newBest : L.notYet) + '</span>'; title = r.toBeat != null ? L.notYetT(r.toBeat) : L.firstT; }
-    var mine = r.claimed || r.defended;
+    var mine = r.claimed || r.defended || (r.duel && r.won);
     var hero = '<svg width="300" height="230" viewBox="-160 -120 320 240" style="overflow:visible">' + sparkle(-118, -66, 1.5) + sparkle(-92, -28, .8) + sparkle(120, 30, 1.6) + sparkle(96, 70, .8) +
       '<image href="img/' + r.building + '.webp?v=2" x="-110" y="-40" width="220" height="128"/>' +
       (mine ? '<g transform="translate(0 -32) scale(1.2)" class="pop">' + '<path d="M0 0 V-66" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/><path d="M2 -66 H44 L35 -55 L44 -44 H2 Z" fill="' + RED + '" stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round"/></g>' : '') +
@@ -626,9 +638,10 @@
       '<div class="hero" style="height:240px">' + hero + '</div>' +
       '<div class="center">' + tag + '</div>' +
       '<div class="name rt">' + title + '</div>' + (sub ? '<div class="lvl">' + sub + '</div>' : '') + dots +
-      '<div class="mini"><div><b>' + r.score + '</b><small>' + L.score + '</small></div><div><b>' + r.correct + '/' + r.total + '</b><small>' + L.correctN + '</small></div><div class="r"><b>' + st.held + '</b><small>' + L.heldN + (rr ? ' · #' + rr.rank : '') + '</small></div></div>' +
+      '<div class="mini"><div><b>' + (r.duel ? '⚔' : r.score) + '</b><small>' + (r.duel ? (S.lang === 'ko' ? '연장전' : 'Duel') : L.score) + '</small></div><div><b>' + r.correct + '/' + r.total + '</b><small>' + L.correctN + '</small></div><div class="r"><b>' + st.held + '</b><small>' + L.heldN + (rr ? ' · #' + rr.rank : '') + '</small></div></div>' +
+      (r.duelOpen ? '<button class="cta red" data-act="duel" data-b="' + r.building + '">' + L.duelBtn(r.duelN || 3) + '</button>' : '') +
       (r.palaceJustUnlocked ? '<button class="cta red" data-bld="peace">' + L.palaceOpen + '</button>' : '') +
-      '<button class="cta' + (r.palaceJustUnlocked ? ' line sm' : '') + '" data-act="again">' + L.again + '</button>' +
+      '<button class="cta' + (r.palaceJustUnlocked || r.duelOpen ? ' line sm' : '') + '" data-act="again">' + L.again + '</button>' +
       '<button class="cta line sm" data-go="campus">' + L.toCampus + '</button>';
   }
 
@@ -698,10 +711,10 @@
       else if (e.target.closest('[data-n]') || e.target === m) m.remove();
     });
   }
-  function startRound(id) {
+  function startRound(id, duel) {
     setScreen('boot');
-    api('start', { building: id }).then(function (d) {
-      S.round = { roundId: d.roundId, building: d.building, questions: d.questions, points: d.points, minCorrect: d.minCorrect, responses: [], i: 0, draft: '' };
+    api('start', duel ? { building: id, duel: true } : { building: id }).then(function (d) {
+      S.round = { roundId: d.roundId, building: d.building, questions: d.questions, points: d.points, minCorrect: d.minCorrect, responses: [], i: 0, draft: '', duel: !!d.duel, holder: d.holder || null };
       setScreen('quest');
     }).catch(function (e) { toast(errText(e)); setScreen('campus'); });
   }
@@ -762,6 +775,7 @@
     else if (act === 'logout') logout();
     else if (act === 'refresh') refresh();
     else if (act === 'start') startRound(S.building);
+    else if (act === 'duel') startRound(d.b || S.building, true);
     else if (act === 'again') startRound(S.result.building);
     else if (act === 'skip') answer(null);
     else if (act === 'tree') { var T2 = treeState(S.round); if (T2.spans.length) answer(T2.spans.slice()); }
@@ -777,7 +791,9 @@
     else if (act === 'treedel') { var T5 = treeState(S.round); T5.spans = T5.spans.filter(function (x) { return x !== T5.pick; }); T5.pick = null; render(); }
     else if (act === 'treeclear') { var T6 = treeState(S.round); T6.a = T6.b = null; T6.pick = null; render(); }
     else if (act === 'sa') { var v = document.getElementById('sa').value.trim(); if (v) answer(v); else document.getElementById('sa').focus(); }
-    else if (act === 'next') { if (S.round.i + 1 < S.round.questions.length) { S.round.i++; render(); window.scrollTo(0, 0); } else finishRound(); }
+    else if (act === 'next') {
+      var Rn = S.round, lost = Rn.duel && isRight(Rn.questions[Rn.i], Rn.responses[Rn.i]) !== true;   // duel: one miss ends it
+      if (!lost && Rn.i + 1 < Rn.questions.length) { Rn.i++; render(); window.scrollTo(0, 0); } else finishRound(); }
     else if (act === 'quit') {
       if (answeredCount(S.round)) confirmBox(t().quit, t().quitYes, t().quitNo, function () { finishRound(true); });
       else confirmBox(t().quitNone, t().quitNoneYes, t().quitNo, function () { S.round = null; setScreen('campus'); });
