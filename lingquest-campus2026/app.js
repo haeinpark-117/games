@@ -43,7 +43,7 @@
       loading: 'LOADING', saving: 'SAVING', streak: function (n) { return 'Streak ×' + n; },
       errors: { BAD_USERNAME: 'Use 3–16 letters, numbers, _ or .', BAD_PASSWORD: 'Password must be at least 4 characters.', BAD_SECTION: 'Choose your section.',
         USERNAME_TAKEN: 'That username is taken.', WRONG_PASSWORD: 'Wrong password.', NO_SUCH_USER: 'No player with that username.',
-        AUTH: 'Please log in again.', ROUND_EXPIRED: 'This round expired. Start a new one.', PALACE_LOCKED: 'Peace Palace is still locked.',
+        AUTH: 'Please log in again.', ROUND_EXPIRED: 'This round expired. Start a new one.', PALACE_LOCKED: 'Peace Palace is still locked.', NO_DUEL: 'No duel available here right now.',
         NETWORK: 'Connection problem. Try again.', SERVER_ERROR: 'Server error. Try again.', NOT_CONFIGURED: 'The game server is not set up yet.' }
     },
     ko: {
@@ -70,7 +70,7 @@
       loading: '불러오는 중', saving: '저장 중', streak: function (n) { return n + '연속'; },
       errors: { BAD_USERNAME: '영문 소문자·숫자·_·. 3–16자로 입력하세요.', BAD_PASSWORD: '비밀번호는 4자 이상이어야 합니다.', BAD_SECTION: '분반을 선택하세요.',
         USERNAME_TAKEN: '이미 있는 아이디입니다.', WRONG_PASSWORD: '비밀번호가 틀렸습니다.', NO_SUCH_USER: '없는 아이디입니다.',
-        AUTH: '다시 로그인해 주세요.', ROUND_EXPIRED: '시간이 지나 이번 판이 만료되었습니다. 새로 시작하세요.', PALACE_LOCKED: '평화의전당은 아직 잠겨 있습니다.',
+        AUTH: '다시 로그인해 주세요.', ROUND_EXPIRED: '시간이 지나 이번 판이 만료되었습니다. 새로 시작하세요.', PALACE_LOCKED: '평화의전당은 아직 잠겨 있습니다.', NO_DUEL: '지금은 이 건물에 연장전을 도전할 수 없습니다.',
         NETWORK: '연결에 문제가 있습니다. 다시 시도하세요.', SERVER_ERROR: '서버 오류입니다. 다시 시도하세요.', NOT_CONFIGURED: '게임 서버가 아직 설정되지 않았습니다.' }
     }
   };
