@@ -38,8 +38,11 @@ const resp = require('./server.js').sheets.Responses.rows; console.log('response
 let r4 = play(b.token, 'cheong', 'skip'); console.log('skip', r4.score); assert.equal(r4.score, 0);
 assert.equal(call({ action: 'start', token: a.token, building: 'peace' }).error, 'PALACE_LOCKED');
 ['cheong', 'lib', 'libarts'].forEach(x => play(a.token, x, 'perfect'));
-const st = call({ action: 'state', token: a.token }); console.log('held', st.held, 'unlocked', st.palaceUnlocked, st.ranking);
-assert(st.palaceUnlocked);
+let st = call({ action: 'state', token: a.token }); console.log('4 perfect clears, total', st.myTotal, 'unlocked', st.palaceUnlocked);
+assert(!st.palaceUnlocked && st.myTotal === 4 * 1860);   // 4 clears are not enough below the total threshold
+['hotel', 'poli'].forEach(x => play(a.token, x, 'perfect'));
+st = call({ action: 'state', token: a.token }); console.log('6 perfect clears, total', st.myTotal, 'unlocked', st.palaceUnlocked);
+assert(st.palaceUnlocked && st.myTotal >= st.palaceTotal);
 const pr = play(a.token, 'peace', 'perfect'); assert(pr.claimed);
 assert.equal(call({ action: 'state', token: 'bad' }).error, 'AUTH');
 // palace rule: clear 4 different buildings (holding not required)
@@ -52,5 +55,5 @@ let sb = call({ action: 'state', token: b.token }); console.log('bob cleared', s
   const r = call({ action: 'submit', token: b.token, roundId: s.roundId, responses: resp.slice(0, 16), partial: true }); assert(r.ok, JSON.stringify(r)); }
 sb = call({ action: 'state', token: b.token }); assert(!sb.palaceUnlocked && sb.cleared.indexOf('libarts') < 0);
 play(b.token, 'libarts', 'half');
-sb = call({ action: 'state', token: b.token }); console.log('bob cleared', sb.cleared, 'held', sb.held, 'unlocked', sb.palaceUnlocked); assert(sb.palaceUnlocked && sb.held === 0);
+sb = call({ action: 'state', token: b.token }); console.log('bob cleared', sb.cleared, 'total', sb.myTotal, 'unlocked', sb.palaceUnlocked); assert(!sb.palaceUnlocked && sb.cleared.length === 4 && sb.myTotal < sb.palaceTotal);   // 4 clears, total too low
 console.log('ALL OK');

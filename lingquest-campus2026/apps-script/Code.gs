@@ -19,6 +19,7 @@ var CONFIG = {
   POINTS: { MC: 70, SA: 140, STREAK: 10, STREAK_FROM: 3, SKIP: -20 },   // max 1,860 (16×70 + 4×140 + 18×10)
   MIN_CORRECT: 14,                // a round must have at least this many correct answers to count (clear)
   PALACE_UNLOCK_CLEARED: 4,       // clear this many different regular buildings (once each, any time) to open Peace Palace
+  PALACE_UNLOCK_TOTAL: 10000,     // ...AND reach this total (sum of your best score in each regular building; max 7 x 1,860 = 13,020)
   PALACE: { PREFIX: 'PP', MC: 6, SA: 0 },   // per Peace Palace round: integrated items; the rest is spread evenly over the 7 topics
   ROUND_TTL_SEC: 3600,            // a started round must be submitted within 1 hour
   STATE_CACHE_SEC: 300,           // every write (register/submit/reset) clears it, so this can be long
@@ -291,14 +292,17 @@ function publicState_(st, me) {
     };
   });
   var clearedRegular = ((st.cleared || {})[me.username] || []).filter(function (id) { return id !== 'peace'; });
+  var myTotal = BUILDINGS.reduce(function (sum, b) { return sum + (b.id !== 'peace' && myBest[b.id] ? myBest[b.id].score : 0); }, 0);
   return {
     me: me,
     buildings: buildings,
     ranking: ranking_(st),
     held: heldBy_(st, me.username, false),
     cleared: clearedRegular,
-    palaceUnlocked: clearedRegular.length >= CONFIG.PALACE_UNLOCK_CLEARED || !!(st.holders.peace && st.holders.peace.username === me.username),
+    palaceUnlocked: (clearedRegular.length >= CONFIG.PALACE_UNLOCK_CLEARED && myTotal >= CONFIG.PALACE_UNLOCK_TOTAL) || !!(st.holders.peace && st.holders.peace.username === me.username),
     palaceNeed: CONFIG.PALACE_UNLOCK_CLEARED,
+    palaceTotal: CONFIG.PALACE_UNLOCK_TOTAL,
+    myTotal: myTotal,
     rules: { round: CONFIG.ROUND, points: CONFIG.POINTS, minCorrect: CONFIG.MIN_CORRECT, duelN: CONFIG.DUEL.N }
   };
 }

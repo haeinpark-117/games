@@ -24,10 +24,10 @@
       username: 'Username · shown on the ranking', usernameHint: '3–16 letters, numbers, _ or .', password: 'Password', pwHint: 'At least 4 characters. Do not reuse an important password.',
       section: 'Section', start: 'Start playing', login: 'Log in', haveAcc: 'Already have a player?', noAcc: 'New here?', signup: 'Create a player',
       held: function (n) { return n + (n === 1 ? ' building held' : ' buildings held'); }, rank: function (r) { return 'Rank #' + r; },
-      clearedOf: function (n, k) { return n + ' / ' + k + ' cleared'; }, opens: function (k) { return 'Clear ' + k + ' → Peace Palace'; },
+      clearedOf: function (n, k) { return n + ' / ' + k + ' cleared'; }, opens: function (k) { return 'Clear ' + k + ' + total ' + ptNeed() + ' → Peace Palace'; }, totalOf: function () { return 'Total ' + ptMine() + ' / ' + ptNeed(); },
       claimCta: 'Claim a building', pick: 'Pick a building.', pickSub: 'Beat the score to claim it; a tie opens a duel. Yours have a red outline.',
       youHold: 'You hold it', toBeat: 'To beat', yourBest: 'Your best', open: 'Open', unclaimed: 'Unclaimed · be the first',
-      palaceLocked: function (k) { return 'Clear ' + k + ' different buildings to enter'; }, holdK: function (k) { return 'Clear ' + k; },
+      palaceLocked: function (k) { return 'Clear ' + k + ' different buildings and reach a total of ' + ptNeed() + ' to enter'; }, holdK: function (k) { return 'Clear ' + k + ' + ' + ptNeed(); },
       holder: 'Holder', best: 'Your best', go: 'Start quest', back: 'Back',
       rules: function (R) { return 'Quit any time: your score so far still counts toward the ranking. <b>' + (R.round.MC + R.round.SA) + ' questions</b>: ' + R.round.MC + ' multiple choice (+' + R.points.MC + ') and ' + R.round.SA + ' short answer (+' + R.points.SA + '). From the <b>3rd correct answer in a row</b>, each correct answer adds +' + R.points.STREAK + '. Skip: ' + R.points.SKIP + '.'; },
       claimRule: function (R) { return 'To clear a round, get <b>at least ' + R.minCorrect + ' correct</b>. A cleared round with a <b>higher</b> score than the holder claims the building; a <b>tie</b> opens a 3-question duel.'; },
@@ -51,10 +51,10 @@
       username: '아이디 · 랭킹에 표시됩니다', usernameHint: '영문 소문자·숫자·_·. 3–16자', password: '비밀번호', pwHint: '4자 이상. 중요한 비밀번호는 쓰지 마세요.',
       section: '분반', start: '시작하기', login: '로그인', haveAcc: '이미 플레이어가 있나요?', noAcc: '처음인가요?', signup: '플레이어 만들기',
       held: function (n) { return '점령 건물 ' + n + '개'; }, rank: function (r) { return r + '위'; },
-      clearedOf: function (n, k) { return '클리어 ' + n + ' / ' + k; }, opens: function (k) { return k + '곳 클리어 → 평화의전당'; },
+      clearedOf: function (n, k) { return '클리어 ' + n + ' / ' + k; }, opens: function (k) { return k + '곳 클리어 + 총점 ' + ptNeed() + ' → 평화의전당'; }, totalOf: function () { return '총점 ' + ptMine() + ' / ' + ptNeed(); },
       claimCta: '건물 점령하러 가기', pick: '건물을 고르세요.', pickSub: '현재 점수보다 높으면 점령, 같으면 연장전입니다. 내 건물은 빨간 테두리로 표시됩니다.',
       youHold: '내가 점령 중', toBeat: '점령 점수', yourBest: '내 최고', open: '도전', unclaimed: '빈 건물 · 첫 점령자가 되세요',
-      palaceLocked: function (k) { return '서로 다른 건물 ' + k + '곳을 클리어하면 열립니다'; }, holdK: function (k) { return k + '곳 클리어'; },
+      palaceLocked: function (k) { return '서로 다른 건물 ' + k + '곳 클리어 + 총점 ' + ptNeed() + '점 이상이면 열립니다'; }, holdK: function (k) { return k + '곳 + ' + ptNeed() + '점'; },
       holder: '점령자', best: '내 최고', go: '퀘스트 시작', back: '뒤로',
       rules: function (R) { return '중간에 그만둬도 그때까지의 점수는 랭킹에 반영됩니다. <b>' + (R.round.MC + R.round.SA) + '문제</b>: 객관식 ' + R.round.MC + '개(+' + R.points.MC + '), 단답형 ' + R.round.SA + '개(+' + R.points.SA + '). <b>3연속 정답부터</b> 정답마다 +' + R.points.STREAK + '. 건너뛰기 ' + R.points.SKIP + '.'; },
       claimRule: function (R) { return '<b>' + R.minCorrect + '문제 이상 맞혀야</b> 클리어입니다. 클리어한 판의 점수가 현재 점령자보다 <b>높으면</b> 점령하고, <b>같으면</b> 3문제 연장전에 도전할 수 있습니다.'; },
@@ -105,6 +105,8 @@
         return d;
       });
   }
+  function ptNeed() { return ((S.state && S.state.palaceTotal) || 0).toLocaleString('en-US'); }
+  function ptMine() { return ((S.state && S.state.myTotal) || 0).toLocaleString('en-US'); }
   function errText(e) { var m = (e && e.message) || 'SERVER_ERROR'; return t().errors[m] || t().errors.SERVER_ERROR; }
 
   /* ---------- svg bits ---------- */
@@ -222,10 +224,10 @@
   var SHOW = {
     en: { kick: 'Intro to English Linguistics · Final Review', h: 'Conquer the final<br>on a campus tour!', p: 'Every building on campus holds a mission tied to the exam. Complete the missions one by one, clear 4 buildings, and take on the Grand Peace Palace!',
       steps: [['Pick a building', 'Each one is a chapter: syntax, morphology, acquisition, and more.'], ['Clear the round', '20 questions. Get 14 or more right.'], ['Take it', 'Beat the holder (or win the tie-break duel) and plant your flag.']],
-      lock: 'Clear any 4 to unlock', strip: 'Beat the best score. Take the building.' },
+      lock: 'Clear 4 + total 10,000 to unlock', strip: 'Beat the best score. Take the building.' },
     ko: { kick: '영어학개론 · 기말 복습', h: '캠퍼스 투어로<br>기말고사 정복하기!', p: '캠퍼스 곳곳의 건물마다 시험 범위와 관련된 미션이 기다리고 있습니다. 미션을 하나씩 완료해 4개 건물을 클리어하고, 평화의전당까지 도전해 보세요!',
       steps: [['건물 고르기', '건물마다 한 단원: 통사론, 형태론, 언어습득 등'], ['라운드 클리어', '20문제 중 14문제 이상 정답'], ['점령', '지금 주인보다 높으면 점령, 같으면 연장전에서 이기면 점령합니다.']],
-      lock: '건물 4곳 클리어 시 개방', strip: '최고 점수를 깨고 건물을 차지하세요.' }
+      lock: '4곳 클리어 + 총점 10,000점 시 개방', strip: '최고 점수를 깨고 건물을 차지하세요.' }
   };
   function miniFlag(i) {
     return '<svg class="fl" style="animation-delay:' + (i * 1.1) + 's" width="26" height="34" viewBox="-4 -32 48 82" aria-hidden="true">' + flagSvg('currentColor') + '</svg>';
@@ -258,7 +260,7 @@
       '<button class="rb" data-act="logout" aria-label="' + L.logout + '">' + ic('out', 20) + '</button>') +
       '<div class="hero">' + hero + '</div>' +
       '<div class="name">@' + esc(me.username) + '</div><div class="lvl">' + L.held(st.held) + (rr ? ' · ' + rr.total + ' ' + L.pts : '') + '</div>' +
-      '<div class="prog"><div class="bar">' + bar + '</div><div class="lab"><span>' + L.clearedOf(nClr, st.palaceNeed) + '</span><span>' + L.opens(st.palaceNeed) + '</span></div></div>' +
+      '<div class="prog"><div class="bar">' + bar + '</div><div class="lab"><span>' + L.clearedOf(nClr, st.palaceNeed) + ' · ' + L.totalOf() + '</span><span>' + L.opens(st.palaceNeed) + '</span></div></div>' +
       '<button class="cta" data-go="campus">✦ ' + L.claimCta + ' ✦</button>' + dock('home');
   }
 
@@ -318,13 +320,14 @@
       '<button class="cta' + (b.duel ? ' line sm' : '') + '" data-act="start">✦ ' + L.go + ' ✦</button></div>';
     var names = cleared.map(function (id) { return bname(id); }).join(' · ');
     side += '<div class="wcard"><h3>' + (ko ? '평화의전당까지' : 'Road to Peace Palace') + '</h3>' + bar(' light') +
-      '<div class="kv"><b class="sm">' + L.clearedOf(Math.min(cleared.length, need), need) + '</b><span>' + (names || '—') + '</span></div></div>';
+      '<div class="kv"><b class="sm">' + L.clearedOf(Math.min(cleared.length, need), need) + '</b><span>' + (names || '—') + '</span></div>' +
+      '<div class="kv"><b class="sm">' + L.totalOf() + '</b><span>' + (st.palaceUnlocked ? '✓' : '') + '</span></div></div>';
     var rows = st.ranking.filter(function (r) { return r.section === st.me.section; }).slice(0, 5);
     side += '<div class="wcard"><h3>' + (ko ? esc(st.me.section) + '분반 랭킹' : 'Section ' + esc(st.me.section) + ' ranking') + '</h3>' +
       (rows.length ? rows.map(function (r, i) { var m = r.username === me; return '<div class="wrk' + (m ? ' me' : '') + '"><span class="no">' + (i + 1) + '</span>' + char(r.char, 22, m) + '<span class="u">@' + esc(r.username) + '</span><span class="s">' + r.held + (ko ? '곳' : ' held') + '</span></div>'; }).join('') : '<p class="dim">' + L.none + '</p>') +
       '<button class="wlink" data-go="ranking">' + (ko ? '전체 랭킹 보기 →' : 'Full ranking →') + '</button></div>';
     var top = wTop();
-    return top + '<div class="wbody"><section class="wmap"><div class="whead"><h1>' + L.pick + '</h1><p>' + (ko ? '최고 점수보다 높으면 그 건물을 차지하고, 같으면 연장전에 도전합니다. 서로 다른 ' + need + '곳을 클리어하면 평화의전당이 열립니다.' : 'Beat the best score to claim a building; a tie opens a duel. Clear ' + need + ' different buildings to open the Peace Palace.') + '</p></div>' +
+    return top + '<div class="wbody"><section class="wmap"><div class="whead"><h1>' + L.pick + '</h1><p>' + (ko ? '최고 점수보다 높으면 그 건물을 차지하고, 같으면 연장전에 도전합니다. 서로 다른 ' + need + '곳 클리어 + 총점 ' + ptNeed() + '점이면 평화의전당이 열립니다.' : 'Beat the best score to claim a building; a tie opens a duel. Clear ' + need + ' buildings and reach a total of ' + ptNeed() + ' to open the Peace Palace.') + '</p></div>' +
       '<div class="wgrid">' + ORDER.concat('peace').map(cell).join('') + '</div></section><aside class="wside">' + side + '</aside></div>';
   }
 
@@ -358,7 +361,7 @@
     var left = '<section class="wpanel whome"><div class="hero">' + hero + '</div><div class="name">@' + esc(me.username) + '</div>' +
       '<div class="lvl">' + (ko ? esc(me.section) + '분반' : 'Section ' + esc(me.section)) + (rr ? ' · ' + L.rank(rr.rank) : '') + '</div>' +
       '<div class="wstats"><div><b>' + st.held + '</b><small>' + L.heldN + '</small></div><div><b>' + (rr ? rr.total : 0) + '</b><small>' + (ko ? '총점' : 'Total') + '</small></div><div class="r"><b>' + (rr ? '#' + rr.rank : '—') + '</b><small>' + (ko ? '순위' : 'Rank') + '</small></div></div>' +
-      '<div class="prog"><div class="bar">' + bar + '</div><div class="lab"><span>' + L.clearedOf(nClr, need) + '</span><span>' + L.opens(need) + '</span></div></div>' +
+      '<div class="prog"><div class="bar">' + bar + '</div><div class="lab"><span>' + L.clearedOf(nClr, need) + ' · ' + L.totalOf() + '</span><span>' + L.opens(need) + '</span></div></div>' +
       '<button class="cta" data-go="campus">✦ ' + L.claimCta + ' ✦</button></section>';
     var tiles = ORDER.concat('peace').map(function (id) {
       var b = bOf(id), mine = b.holder && b.holder.username === me.username, done = cleared.indexOf(id) > -1, locked = id === 'peace' && !st.palaceUnlocked;
