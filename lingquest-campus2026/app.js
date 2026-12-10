@@ -535,7 +535,7 @@
         (ok ? '' : '<p class="treecap">' + L.treeCorrect + '</p>' + drawTree(info.words, info.spans, { mine: mine }));
     }
     var sets = chipSets(q), hasSel = T.a != null;
-    var chip = function (l) { return '<button class="chip' + (hasSel ? '' : ' off') + '" data-lab="' + l + '">' + l + '</button>'; };
+    var chip = function (l) { return '<button class="chip" data-lab="' + l + '">' + l + '</button>'; };
     var lo = Math.min(T.a, T.b), hi = Math.max(T.a, T.b), status;
     if (T.pick) {
       var lab = T.pick.split(':')[0], r = T.pick.split(':')[1].split('-');
