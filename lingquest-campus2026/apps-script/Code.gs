@@ -197,27 +197,28 @@ function computeState_() {
   });
   // best[user][building]  = best score from ANY round (finished, quit, or uncleared): used for the ranking total
   // claim[user][building] = best score from CLEARED rounds only: decides who holds a building
-  // each = { score, t }  (t = first time that score was reached)
+  // each = { score, t }  (best: first time that score was reached; claim: LAST time, so matching it again re-takes a building)
   var best = {}, claim = {};
-  function keep(map, u, b, sc, t) {
+  function keep(map, u, b, sc, t, latestOnTie) {
     map[u] = map[u] || {};
     var cur = map[u][b];
-    if (!cur || sc > cur.score) map[u][b] = { score: sc, t: t };
+    if (!cur || sc > cur.score || (latestOnTie && sc === cur.score && t > cur.t)) map[u][b] = { score: sc, t: t };
   }
   ss.getSheetByName('Scores').getDataRange().getValues().slice(1).forEach(function (r) {
     var u = r[1], b = r[2], sc = Number(r[3]), t = new Date(r[0]).getTime();
     if (!u || !users[u]) return;
     keep(best, u, b, sc, t);
-    if (Number(r[4]) >= CONFIG.MIN_CORRECT && !/^quit/.test(String(r[7]))) keep(claim, u, b, sc, t);   // quit rounds never clear
+    if (Number(r[4]) >= CONFIG.MIN_CORRECT && !/^quit/.test(String(r[7]))) keep(claim, u, b, sc, t, true);   // quit rounds never clear
   });
-  // holder per building: highest cleared score; ties go to whoever reached it first
+  // holder per building: highest cleared score; a tie goes to the most recent challenger,
+  // so a building can always change hands (even after a perfect score)
   var holders = {};
   BUILDINGS.forEach(function (b) {
     var h = null;
     Object.keys(claim).forEach(function (u) {
       var x = claim[u][b.id];
       if (!x || x.score <= 0) return;
-      if (!h || x.score > h.score || (x.score === h.score && x.t < h.t)) h = { username: u, score: x.score, t: x.t };
+      if (!h || x.score > h.score || (x.score === h.score && x.t > h.t)) h = { username: u, score: x.score, t: x.t };
     });
     holders[b.id] = h;
   });
